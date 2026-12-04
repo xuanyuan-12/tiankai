@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://jwhfpixplrltncxeoydb.supabase.co" crossorigin>
   <title>超级马里奥 · 极速跑酷</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffcf3f'/%3E%3Cpath d='M12 30C12 16 22 9 32 9s20 7 20 21c0 5-3 8-8 8H20c-5 0-8-3-8-8Z' fill='%23ef3f45'/%3E%3Ccircle cx='32' cy='30' r='8' fill='%23fff9e9'/%3E%3Ctext x='32' y='35' font-family='Arial' font-weight='900' font-size='12' text-anchor='middle' fill='%23ef3f45'%3EM%3C/text%3E%3Cpath d='M10 33h44' stroke='%237a2027' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261204-v042">
+  <link rel="stylesheet" href="styles.css?v=20261205-v043">
 </head>
 <body>
   <div class="page-glow page-glow--one" aria-hidden="true"></div>
@@ -239,7 +239,7 @@
         <div class="modal-heading modal-heading--center">
           <span class="micro-label">OPTIONS</span>
           <h2 id="settingsTitle">设置</h2>
-          <p>调整音乐与音效音量，或清理本机数据</p>
+          <p>调整音量、昼夜更替，或清理本机数据</p>
         </div>
 
         <div class="settings-volume-list">
@@ -257,6 +257,17 @@
             </span>
             <input id="sfxVolume" type="range" min="0" max="100" step="1" value="100" aria-label="音效音量">
           </label>
+        </div>
+
+        <div class="settings-daynight">
+          <div class="settings-daynight__text">
+            <strong>昼夜更替</strong>
+            <small>太阳和月亮缓慢移动；黄昏、夜晚会切换相应的背景颜色。</small>
+          </div>
+          <button class="settings-toggle is-on" id="dayNightToggle" type="button" aria-pressed="true">
+            <span class="settings-toggle__track" aria-hidden="true"><span class="settings-toggle__thumb"></span></span>
+            <span id="dayNightToggleLabel">开启</span>
+          </button>
         </div>
 
         <div class="settings-account">
@@ -286,7 +297,7 @@
         <div class="settings-about">
           <div class="settings-about__row">
             <span>当前版本</span>
-            <strong>v0.4.2</strong>
+            <strong>v0.4.3</strong>
           </div>
           <div class="settings-about__row">
             <span>制作人名单</span>
@@ -332,7 +343,7 @@
             <li>电脑：<b>空格</b> 或 <b>↑</b> 跳跃，空中再按一次可以二段跳。</li>
             <li>手机：点击屏幕上的<b>跳跃</b>按钮，再按一次二段跳。</li>
             <li><b>P</b> / <b>Esc</b> 暂停游戏。</li>
-            <li>右上角<b>设置</b>可以调整音乐、音效、背景主题和清理本机数据。</li>
+            <li>右上角<b>设置</b>可以调整音乐、音效、昼夜更替和清理本机数据。</li>
             <li>主界面右上角的<b>问号</b>可以随时重新打开本页。</li>
           </ul>
 

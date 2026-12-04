@@ -53,6 +53,7 @@
     pendingScores: 'mario-run-pending-scores-v1',
     stats: 'mario-run-stats-v1',
     theme: 'mario-run-theme-v1',
+    dayNight: 'mario-run-day-night-v1',
     reduceMotion: 'mario-run-reduce-motion-v1',
     wechatSession: 'mario-run-wechat-session-v1',
     wechatLinked: 'mario-run-wechat-linked-v1',
@@ -2205,6 +2206,8 @@
     sfxVolume: document.getElementById('sfxVolume'),
     sfxVolumeValue: document.getElementById('sfxVolumeValue'),
     themeSelect: document.getElementById('themeSelect'),
+    dayNightToggle: document.getElementById('dayNightToggle'),
+    dayNightToggleLabel: document.getElementById('dayNightToggleLabel'),
     reduceMotionToggle: document.getElementById('reduceMotionToggle'),
     clearLocalBoardButton: document.getElementById('clearLocalBoardButton'),
     clearAchievementsButton: document.getElementById('clearAchievementsButton'),
@@ -2535,6 +2538,7 @@
     difficulty: isModeKey(readStore(STORAGE.mode, '')) ? readStore(STORAGE.mode, 'normal') : 'normal',
     themePreference: ['auto', 'day', 'dusk', 'night'].includes(readStore(STORAGE.theme, 'auto')) ? readStore(STORAGE.theme, 'auto') : 'auto',
     backgroundTheme: 'day',
+    dayNightEnabled: readStore(STORAGE.dayNight, '1') !== '0',
     reduceMotion: readStore(STORAGE.reduceMotion, null) === '1',
     nickname: (readStore(STORAGE.nickname, '') || '').trim().slice(0, 12),
     nicknameChanges: loadNicknameChanges(),
@@ -3333,6 +3337,21 @@
     return `${Math.round(clamp(Number(value) || 0, 0, 1) * 100)}%`;
   }
 
+  function updateDayNightUI() {
+    if (!dom.dayNightToggle) return;
+    dom.dayNightToggle.classList.toggle('is-on', state.dayNightEnabled);
+    dom.dayNightToggle.setAttribute('aria-pressed', state.dayNightEnabled ? 'true' : 'false');
+    if (dom.dayNightToggleLabel) {
+      dom.dayNightToggleLabel.textContent = state.dayNightEnabled ? '开启' : '关闭';
+    }
+  }
+
+  function toggleDayNight() {
+    state.dayNightEnabled = !state.dayNightEnabled;
+    writeStore(STORAGE.dayNight, state.dayNightEnabled ? '1' : '0');
+    updateDayNightUI();
+  }
+
   function syncSettingsUI() {
     const music = Math.round(audio.musicVolume * 100);
     const sfx = Math.round(audio.sfxVolume * 100);
@@ -3342,6 +3361,7 @@
     dom.sfxVolumeValue.textContent = `${sfx}%`;
     if (dom.themeSelect) dom.themeSelect.value = state.themePreference;
     if (dom.reduceMotionToggle) dom.reduceMotionToggle.checked = state.reduceMotion;
+    updateDayNightUI();
   }
 
   function resetSettingsClearButtons() {
@@ -6890,16 +6910,16 @@
     let squashX = 1;
     let squashY = 1;
     if (p.jumpPending && p.jumpAnticipation > 0) {
-      squashX = 1.22;
-      squashY = .76;
+      squashX = 1.11;
+      squashY = .88;
     } else if (p.landTimer > 0) {
       const k = clamp(p.landTimer / .1, 0, 1) * clamp(p.landStrength || 1, .35, 1);
-      squashX = 1 + .28 * k;
-      squashY = 1 - .28 * k;
+      squashX = 1 + .14 * k;
+      squashY = 1 - .14 * k;
     } else if (!p.onGround && !run.dead) {
       squashY = p.vy < 0
-        ? 1 + clamp(-p.vy / 1600, 0, .16)
-        : 1 + clamp(p.vy / 2400, 0, .12);
+        ? 1 + clamp(-p.vy / 1600, 0, .08)
+        : 1 + clamp(p.vy / 2400, 0, .06);
       squashX = 1 / squashY;
     }
     p.squashX = squashX;
@@ -7100,60 +7120,150 @@
      Rendering — scenes
      ========================================================== */
 
-  let skyCache = null;
+  const DAY_NIGHT_CYCLE_SECONDS = 240;
+  const DAY_NIGHT_PALETTES = [
+    { at: 0, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .25, night: .15 },
+    { at: .08, top: [104, 190, 225], upper: [197, 236, 242], lower: [255, 229, 188], bottom: [255, 247, 208], tint: [255, 185, 120], tintAlpha: .10, night: 0 },
+    { at: .24, top: [100, 210, 244], upper: [168, 235, 248], lower: [223, 248, 238], bottom: [245, 243, 201], tint: [255, 255, 255], tintAlpha: 0, night: 0 },
+    { at: .40, top: [112, 196, 226], upper: [191, 232, 224], lower: [255, 225, 164], bottom: [255, 213, 151], tint: [255, 186, 112], tintAlpha: .08, night: 0 },
+    { at: .47, top: [92, 74, 130], upper: [216, 119, 118], lower: [255, 167, 92], bottom: [255, 210, 120], tint: [255, 128, 60], tintAlpha: .34, night: .15 },
+    { at: .55, top: [36, 38, 78], upper: [107, 67, 88], lower: [197, 102, 91], bottom: [230, 150, 105], tint: [90, 50, 70], tintAlpha: .40, night: .55 },
+    { at: .65, top: [5, 20, 40], upper: [10, 33, 58], lower: [18, 51, 76], bottom: [29, 67, 91], tint: [3, 14, 32], tintAlpha: .62, night: .95 },
+    { at: .84, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .56, night: .9 },
+    { at: .94, top: [38, 57, 91], upper: [105, 86, 112], lower: [213, 132, 107], bottom: [255, 196, 130], tint: [255, 150, 95], tintAlpha: .25, night: .35 },
+    { at: 1, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .25, night: .15 },
+  ];
+  const DAY_NIGHT_STARS = Array.from({ length: 44 }, (_, index) => {
+    const seed = (n) => mod(Math.sin((index + 1) * n) * 43758.5453, 1);
+    return {
+      x: seed(12.9898) * DESIGN_W,
+      y: 18 + seed(78.233) * DESIGN_H * .43,
+      radius: .7 + seed(37.719) * 1.5,
+      phase: seed(91.7) * TAU,
+    };
+  });
 
-  function paintSky(c) {
-    const sky = c.createLinearGradient(0, 0, 0, DESIGN_H);
-    sky.addColorStop(0, '#64d2f4');
-    sky.addColorStop(.46, '#a8ebf8');
-    sky.addColorStop(.72, '#dff8ee');
-    sky.addColorStop(1, '#f5f3c9');
-    c.fillStyle = sky;
-    c.fillRect(0, 0, DESIGN_W, DESIGN_H);
-
-    // soft sun glow
-    const sunX = 790;
-    const sunY = 92;
-    const glow = c.createRadialGradient(sunX, sunY, 18, sunX, sunY, 160);
-    glow.addColorStop(0, 'rgba(255,250,197,.95)');
-    glow.addColorStop(.36, 'rgba(255,242,160,.28)');
-    glow.addColorStop(1, 'rgba(255,239,158,0)');
-    c.fillStyle = glow;
-    c.fillRect(sunX - 170, sunY - 170, 340, 340);
-    c.beginPath();
-    c.arc(sunX, sunY, 38, 0, TAU);
-    c.fillStyle = '#fff3a6';
-    c.fill();
-    c.strokeStyle = 'rgba(236,183,57,.22)';
-    c.lineWidth = 3;
-    c.stroke();
-
-    // decorative rings around the sun
-    c.strokeStyle = 'rgba(255,248,192,.2)';
-    c.lineWidth = 1.4;
-    c.beginPath();
-    c.arc(sunX, sunY, 57, 0, TAU);
-    c.stroke();
-    c.setLineDash([5, 10]);
-    c.beginPath();
-    c.arc(sunX, sunY, 70, 0, TAU);
-    c.stroke();
-    c.setLineDash([]);
+  function mixRgb(a, b, t) {
+    return [0, 1, 2].map((i) => Math.round(lerp(a[i], b[i], t)));
   }
 
-  function getSkyCache() {
-    if (skyCache) return skyCache;
-    skyCache = document.createElement('canvas');
-    skyCache.width = DESIGN_W * 2;
-    skyCache.height = DESIGN_H * 2;
-    const cacheCtx = skyCache.getContext('2d');
-    cacheCtx.scale(2, 2);
-    paintSky(cacheCtx);
-    return skyCache;
+  function rgbCss(color, alpha = 1) {
+    return alpha >= 1
+      ? `rgb(${color[0]}, ${color[1]}, ${color[2]})`
+      : `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
   }
 
-  function drawSky() {
-    ctx.drawImage(getSkyCache(), 0, 0, DESIGN_W, DESIGN_H);
+  function sampleDayNight(phase) {
+    for (let i = 0; i < DAY_NIGHT_PALETTES.length - 1; i++) {
+      const a = DAY_NIGHT_PALETTES[i];
+      const b = DAY_NIGHT_PALETTES[i + 1];
+      if (phase < a.at || phase > b.at) continue;
+      const t = (phase - a.at) / (b.at - a.at || 1);
+      return {
+        top: mixRgb(a.top, b.top, t),
+        upper: mixRgb(a.upper, b.upper, t),
+        lower: mixRgb(a.lower, b.lower, t),
+        bottom: mixRgb(a.bottom, b.bottom, t),
+        tint: mixRgb(a.tint, b.tint, t),
+        tintAlpha: lerp(a.tintAlpha, b.tintAlpha, t),
+        night: lerp(a.night, b.night, t),
+      };
+    }
+    return DAY_NIGHT_PALETTES[0];
+  }
+
+  function dayNightPhase() {
+    if (!state.dayNightEnabled) return .24;
+    return mod(performance.now() / 1000 / DAY_NIGHT_CYCLE_SECONDS + .10, 1);
+  }
+
+  function drawSky(phase) {
+    const palette = sampleDayNight(phase);
+    const sky = ctx.createLinearGradient(0, 0, 0, DESIGN_H);
+    sky.addColorStop(0, rgbCss(palette.top));
+    sky.addColorStop(.42, rgbCss(palette.upper));
+    sky.addColorStop(.74, rgbCss(palette.lower));
+    sky.addColorStop(1, rgbCss(palette.bottom));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
+  }
+
+  function drawStars(phase, palette) {
+    if (palette.night < .04) return;
+    ctx.save();
+    for (const star of DAY_NIGHT_STARS) {
+      const twinkle = .55 + Math.sin(phase * 80 + star.phase) * .22;
+      ctx.globalAlpha = palette.night * twinkle;
+      ctx.fillStyle = '#fffbe0';
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTimeTint(phase, palette) {
+    if (palette.tintAlpha < .005) return;
+    const tint = ctx.createLinearGradient(0, 0, 0, DESIGN_H);
+    tint.addColorStop(0, rgbCss(palette.tint, palette.tintAlpha));
+    tint.addColorStop(.64, rgbCss(palette.tint, palette.tintAlpha * .64));
+    tint.addColorStop(1, rgbCss(palette.tint, palette.tintAlpha * .3));
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
+  }
+
+  function drawCelestial(phase) {
+    const isDay = phase < .5;
+    const progress = isDay ? phase / .5 : (phase - .5) / .5;
+    const x = lerp(1030, 250, progress);
+    const y = DESIGN_H * .46 - Math.sin(progress * Math.PI) * DESIGN_H * .34;
+    const edgeFade = clamp(Math.min(progress / .06, (1 - progress) / .06, 1), 0, 1);
+    if (edgeFade <= 0) return;
+
+    ctx.save();
+    ctx.globalAlpha = edgeFade;
+    const glowRadius = isDay ? 154 : 126;
+    const glow = ctx.createRadialGradient(x, y, 12, x, y, glowRadius);
+    if (isDay) {
+      glow.addColorStop(0, 'rgba(255, 250, 197, .95)');
+      glow.addColorStop(.34, 'rgba(255, 225, 136, .34)');
+      glow.addColorStop(1, 'rgba(255, 214, 120, 0)');
+    } else {
+      glow.addColorStop(0, 'rgba(225, 241, 255, .72)');
+      glow.addColorStop(.38, 'rgba(176, 218, 255, .2)');
+      glow.addColorStop(1, 'rgba(176, 218, 255, 0)');
+    }
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - glowRadius, y - glowRadius, glowRadius * 2, glowRadius * 2);
+
+    ctx.beginPath();
+    ctx.arc(x, y, isDay ? 38 : 30, 0, TAU);
+    ctx.fillStyle = isDay ? '#fff3a6' : '#f3f0dc';
+    ctx.fill();
+    ctx.strokeStyle = isDay ? 'rgba(236, 183, 57, .22)' : 'rgba(228, 242, 255, .5)';
+    ctx.lineWidth = isDay ? 3 : 2;
+    ctx.stroke();
+
+    if (isDay) {
+      ctx.strokeStyle = 'rgba(255, 248, 192, .2)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(x, y, 57, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([5, 10]);
+      ctx.beginPath();
+      ctx.arc(x, y, 70, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle = 'rgba(178, 192, 184, .34)';
+      for (const [dx, dy, r] of [[-9, -6, 5], [6, 7, 4], [8, -9, 3], [-4, 10, 3]]) {
+        ctx.beginPath();
+        ctx.arc(x + dx, y + dy, r, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   function drawCloud(x, y, scale, opacity = .92, variant = 0) {
@@ -7475,13 +7585,18 @@
   }
 
   function drawBackground(camera, time) {
-    drawSky();
+    const phase = dayNightPhase();
+    const palette = sampleDayNight(phase);
+    drawSky(phase);
     drawClouds(camera, time);
     drawBirds(camera, time);
     drawBalloon(camera, time);
     drawMountainRange(camera);
     drawHillLayer(camera, time);
     drawBushes(camera);
+    drawTimeTint(phase, palette);
+    drawCelestial(phase);
+    drawStars(phase, palette);
   }
 
   /* ==========================================================
@@ -8094,16 +8209,16 @@
     let squashX = 1;
     let squashY = 1;
     if (p.jumpPending && p.jumpAnticipation > 0) {
-      squashX = 1.22;
-      squashY = .76;
+      squashX = 1.11;
+      squashY = .88;
     } else if (p.landTimer > 0) {
       const k = clamp(p.landTimer / .1, 0, 1) * clamp(p.landStrength || 1, .35, 1);
-      squashX = 1 + .28 * k;
-      squashY = 1 - .28 * k;
+      squashX = 1 + .14 * k;
+      squashY = 1 - .14 * k;
     } else if (!p.onGround && !run.dead) {
       squashY = p.vy < 0
-        ? 1 + clamp(-p.vy / 1600, 0, .16)
-        : 1 + clamp(p.vy / 2400, 0, .12);
+        ? 1 + clamp(-p.vy / 1600, 0, .08)
+        : 1 + clamp(p.vy / 2400, 0, .06);
       squashX = 1 / squashY;
     }
     p.squashX = squashX;
@@ -8629,6 +8744,7 @@
     });
     dom.settingsCloseButton.addEventListener('click', closeSettings);
     dom.settingsDoneButton.addEventListener('click', closeSettings);
+    if (dom.dayNightToggle) dom.dayNightToggle.addEventListener('click', toggleDayNight);
     dom.settingsScreen.addEventListener('click', (event) => {
       if (event.target === dom.settingsScreen) closeSettings();
     });
@@ -8888,6 +9004,7 @@
     updateHud(true);
     setupInput();
     updateNicknameUI();
+    updateDayNightUI();
     initWechatAccount();
     if (!state.nickname) openNicknamePrompt();
     renderScene(performance.now() / 1000);
