@@ -4001,16 +4001,6 @@
     if (force || score !== state.lastHud.score) {
       dom.score.textContent = score;
       state.lastHud.score = score;
-      if (!force && !state.reduceMotion) {
-        const scoreBox = dom.score.closest('.hud-score');
-        const now = performance.now();
-        if (scoreBox && (!state.lastHud.scorePopAt || now - state.lastHud.scorePopAt > 120)) {
-          state.lastHud.scorePopAt = now;
-          scoreBox.classList.remove('is-pop');
-          void scoreBox.offsetWidth;
-          scoreBox.classList.add('is-pop');
-        }
-      }
     }
     const coinsText = String(run.coins);
     if (force || coinsText !== state.lastHud.coins) {
@@ -5880,6 +5870,7 @@
     p.landTimer = Math.max(0, p.landTimer - dt);
 
     const gravity = p.jumpHeld && p.vy < 0 ? HOLD_GRAVITY : GRAVITY;
+    const wasGrounded = p.onGround;
     p.vy = Math.min(MAX_FALL, p.vy + gravity * dt);
     p.y += p.vy * dt;
     p.onGround = false;
@@ -5925,8 +5916,11 @@
         if (!holdJump) {
           p.jumpPending = false;
           p.jumpAnticipation = 0;
-          p.landTimer = .1;
-          p.landStrength = clamp(landingSpeed / 900, .35, 1);
+          // A new landing starts the squash; standing still on a surface must not re-trigger it every frame.
+          if (!wasGrounded) {
+            p.landTimer = .1;
+            p.landStrength = clamp(landingSpeed / 900, .35, 1);
+          }
         }
       }
     }
