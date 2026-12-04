@@ -7120,11 +7120,11 @@
      Rendering — scenes
      ========================================================== */
 
-  const DAY_NIGHT_CYCLE_SECONDS = 240;
+  const DAY_NIGHT_CYCLE_SECONDS = 180;
   const DAY_NIGHT_PALETTES = [
     { at: 0, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .25, night: .15 },
-    { at: .08, top: [104, 190, 225], upper: [197, 236, 242], lower: [255, 229, 188], bottom: [255, 247, 208], tint: [255, 185, 120], tintAlpha: .10, night: 0 },
-    { at: .24, top: [100, 210, 244], upper: [168, 235, 248], lower: [223, 248, 238], bottom: [245, 243, 201], tint: [255, 255, 255], tintAlpha: 0, night: 0 },
+    { at: .08, top: [110, 205, 238], upper: [196, 242, 246], lower: [236, 250, 238], bottom: [252, 248, 214], tint: [255, 185, 120], tintAlpha: .04, night: 0 },
+    { at: .24, top: [100, 215, 247], upper: [176, 240, 248], lower: [228, 250, 240], bottom: [248, 246, 208], tint: [255, 255, 255], tintAlpha: 0, night: 0 },
     { at: .40, top: [112, 196, 226], upper: [191, 232, 224], lower: [255, 225, 164], bottom: [255, 213, 151], tint: [255, 186, 112], tintAlpha: .08, night: 0 },
     { at: .47, top: [92, 74, 130], upper: [216, 119, 118], lower: [255, 167, 92], bottom: [255, 210, 120], tint: [255, 128, 60], tintAlpha: .34, night: .15 },
     { at: .55, top: [36, 38, 78], upper: [107, 67, 88], lower: [197, 102, 91], bottom: [230, 150, 105], tint: [90, 50, 70], tintAlpha: .40, night: .55 },
@@ -7174,7 +7174,7 @@
 
   function dayNightPhase() {
     if (!state.dayNightEnabled) return .24;
-    return mod(performance.now() / 1000 / DAY_NIGHT_CYCLE_SECONDS + .10, 1);
+    return mod(performance.now() / 1000 / DAY_NIGHT_CYCLE_SECONDS + .18, 1);
   }
 
   function drawSky(phase) {
@@ -7585,6 +7585,8 @@
   }
 
   function drawBackground(camera, time) {
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
     const phase = dayNightPhase();
     const palette = sampleDayNight(phase);
     drawSky(phase);
