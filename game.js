@@ -21,6 +21,12 @@
   const JUMP_V = -765;
   const DOUBLE_JUMP_V = -690;
 
+  const FX_CAPACITY = 200;
+  const FX_TRAIL_LIMIT = 8;
+  const FX_SPEED_LINE_LIMIT = 10;
+  const FX_POPUP_LIMIT = 16;
+  const STOMP_HIT_STOP_MS = 50;
+  const JUMP_ANTICIPATION = 0.03;
   const INK = '#19243b';
   const CREAM = '#fff9e9';
 
@@ -1709,7 +1715,13 @@
     }
 
     ctx.save();
+    if (options.alpha != null) {
+      ctx.globalAlpha *= options.alpha;
+    }
     ctx.translate(x, feetY);
+    if (options.squashX || options.squashY) {
+      ctx.scale(options.squashX || 1, options.squashY || 1);
+    }
     if (options.artScale && options.artScale !== 1) {
       ctx.scale(options.artScale, options.artScale);
     }
@@ -2848,8 +2860,9 @@
     }, duration);
   }
 
-  function flashScreen(color = '#fff8e6') {
+  function flashScreen(color = '#fff8e6', damage = false) {
     dom.flash.style.background = color;
+    dom.flash.classList.toggle('is-damage', damage);
     dom.flash.classList.remove('is-active');
     // restart animation
     void dom.flash.offsetWidth;
@@ -2860,12 +2873,72 @@
      Game state helpers
      ========================================================== */
 
+  function createFxSlot() {
+    return {
+      active: false,
+      kind: '',
+      x: 0, y: 0, vx: 0, vy: 0,
+      gravity: 0, drag: 1, size: 0, color: '', w: 0, h: 0,
+      life: 0, maxLife: 1, shape: 'circle',
+      rotation: 0, vrot: 0, text: '', scale: 1,
+      mode: 'run', runPhase: 0, grounded: false,
+      alpha: 1, length: 0, wobble: 0,
+      squashX: 1, squashY: 1,
+    };
+  }
+
+  function createFxPool() {
+    return Array.from({ length: FX_CAPACITY }, createFxSlot);
+  }
+
+  function resetFxSlot(slot) {
+    slot.active = false;
+    slot.kind = '';
+    slot.x = 0; slot.y = 0; slot.vx = 0; slot.vy = 0;
+    slot.gravity = 0; slot.drag = 1; slot.size = 0; slot.color = ''; slot.w = 0; slot.h = 0;
+    slot.life = 0; slot.maxLife = 1; slot.shape = 'circle';
+    slot.rotation = 0; slot.vrot = 0; slot.text = ''; slot.scale = 1;
+    slot.mode = 'run'; slot.runPhase = 0; slot.grounded = false;
+    slot.alpha = 1; slot.length = 0; slot.wobble = 0;
+    slot.squashX = 1; slot.squashY = 1;
+  }
+
+  function acquireFx(run) {
+    if (!run.fx) run.fx = createFxPool();
+    let slot = null;
+    for (let i = 0; i < FX_CAPACITY; i++) {
+      const index = (run.fxCursor + i) % FX_CAPACITY;
+      if (!run.fx[index].active) {
+        slot = run.fx[index];
+        run.fxCursor = (index + 1) % FX_CAPACITY;
+        break;
+      }
+    }
+    if (!slot) {
+      slot = run.fx[run.fxCursor];
+      run.fxCursor = (run.fxCursor + 1) % FX_CAPACITY;
+    }
+    resetFxSlot(slot);
+    slot.active = true;
+    return slot;
+  }
+
+  function countActiveFx(run, kind) {
+    let count = 0;
+    for (const slot of run.fx) {
+      if (slot.active && (!kind || slot.kind === kind)) count++;
+    }
+    return count;
+  }
+
   const emptyRun = () => ({
     player: {
       x: 0, y: 0, w: PLAYER_W, h: PLAYER_H,
       vy: 0, prevX: 0, prevY: 0, onGround: true,
       jumps: 0, coyote: 0, jumpBuffer: 0, jumpHeld: false,
       airTime: 0, doubleJumped: false,
+      jumpAnticipation: 0, jumpPending: false,
+      landTimer: 0, landStrength: 0,
     },
     startX: 0,
     cameraX: 0,
@@ -2923,9 +2996,11 @@
     spikes: [],
     coinsArr: [],
     enemies: [],
-    particles: [],
-    popups: [],
-    confetti: [],
+    fx: createFxPool(),
+    fxCursor: 0,
+    trailTimer: 0,
+    speedLineTimer: 0,
+    hitStopUntil: 0,
     nextSpawnX: 1400,
     patternIndex: 0,
     rng: Math.random,
@@ -3926,6 +4001,16 @@
     if (force || score !== state.lastHud.score) {
       dom.score.textContent = score;
       state.lastHud.score = score;
+      if (!force && !state.reduceMotion) {
+        const scoreBox = dom.score.closest('.hud-score');
+        const now = performance.now();
+        if (scoreBox && (!state.lastHud.scorePopAt || now - state.lastHud.scorePopAt > 120)) {
+          state.lastHud.scorePopAt = now;
+          scoreBox.classList.remove('is-pop');
+          void scoreBox.offsetWidth;
+          scoreBox.classList.add('is-pop');
+        }
+      }
     }
     const coinsText = String(run.coins);
     if (force || coinsText !== state.lastHud.coins) {
@@ -5343,19 +5428,22 @@
 
   function spawnConfetti() {
     const colors = ['#ffd23f', '#ef4245', '#2c60c5', '#32b653', '#ff8fb8', '#fff9e9'];
-    for (let i = 0; i < 70; i++) {
-      state.run.confetti.push({
-        x: 50 + Math.random() * 860,
-        y: -20 - Math.random() * 300,
-        vx: (Math.random() - .5) * 90,
-        vy: 90 + Math.random() * 170,
-        w: 5 + Math.random() * 7,
-        h: 8 + Math.random() * 9,
-        rot: Math.random() * TAU,
-        vrot: (Math.random() - .5) * 8,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        sway: Math.random() * TAU,
-      });
+    const amount = state.reduceMotion ? 36 : 70;
+    for (let i = 0; i < amount; i++) {
+      const slot = acquireFx(state.run);
+      slot.kind = 'confetti';
+      slot.x = 50 + Math.random() * 860;
+      slot.y = -20 - Math.random() * 300;
+      slot.vx = (Math.random() - .5) * 90;
+      slot.vy = 90 + Math.random() * 170;
+      slot.w = 5 + Math.random() * 7;
+      slot.h = 8 + Math.random() * 9;
+      slot.rotation = Math.random() * TAU;
+      slot.vrot = (Math.random() - .5) * 8;
+      slot.color = colors[Math.floor(Math.random() * colors.length)];
+      slot.wobble = Math.random() * TAU;
+      slot.life = 8;
+      slot.maxLife = 8;
     }
   }
 
@@ -5403,6 +5491,17 @@
     run.maxCombo = Math.max(run.maxCombo || 0, run.combo);
     run.comboTimer = 4.05;
     updateComboBadge();
+    if (run.combo >= 2 && run.player) {
+      const p = run.player;
+      popup(
+        run,
+        p.x + p.w / 2,
+        p.y - 26,
+        `x${run.combo} COMBO`,
+        '#ffe36e',
+        1 + Math.min(.55, (run.combo - 2) * .06)
+      );
+    }
   }
 
   function restoreHeart(run) {
@@ -5450,12 +5549,12 @@
       run.secondHeartAt = 0;
     }
     run.invincible = rules.hurtInvincible || 1.75;
-    run.shake = .34;
+    run.shake = 15;
     run.combo = 0;
     run.comboTimer = 0;
     updateComboBadge();
     updateHearts(true);
-    flashScreen('#fff1d2');
+    flashScreen('rgba(255,64,64,.32)', true);
     audio.sfx('hurt');
     spawnBurst(run, run.player.x + PLAYER_W / 2, run.player.y + 26, '#ffd23f', 14, 210);
     if (run.hearts <= 0) {
@@ -5519,21 +5618,21 @@
           run.maxBlockScore = gained;
           run.maxBlockCombo = multiplier;
         }
-        run.blockCoins.push({
-          x: cx,
-          y: block.y - 10,
-          vy: -390,
-          life: 1.1,
-          maxLife: 1.1,
-          rotation: 0,
-        });
+        const blockCoin = acquireFx(run);
+        blockCoin.kind = 'blockCoin';
+        blockCoin.x = cx;
+        blockCoin.y = block.y - 10;
+        blockCoin.vy = -390;
+        blockCoin.life = 1.1;
+        blockCoin.maxLife = 1.1;
+        blockCoin.rotation = 0;
         soundBlockCoin();
         popup(run, cx, block.y - 20, `+${formatNumber(gained)}`, '#ffe476');
         spawnBurst(run, cx, block.y - 6, '#ffd23f', 9, 150);
       }
     } else {
       audio.sfx('block');
-      run.shake = Math.max(run.shake, .08);
+      run.shake = Math.max(run.shake, 2);
       spawnBurst(run, block.x + block.w / 2, block.y + 2, '#e2c58b', 5, 80);
     }
   }
@@ -5546,51 +5645,118 @@
     audio.sfx('block');
   }
 
-  function popup(run, x, y, text, color = '#fff9e9') {
-    run.popups.push({ x, y, text, color, life: .85, maxLife: .85 });
+  function popup(run, x, y, text, color = '#fff9e9', scale = 1) {
+    const slot = acquireFx(run);
+    slot.kind = 'popup';
+    slot.x = x;
+    slot.y = y;
+    slot.text = text;
+    slot.color = color;
+    slot.scale = scale;
+    slot.life = .85;
+    slot.maxLife = .85;
   }
 
   function spawnBurst(run, x, y, color, count = 8, speed = 150) {
-    for (let i = 0; i < count; i++) {
+    const actualCount = state.reduceMotion ? Math.ceil(count * .55) : count;
+    for (let i = 0; i < actualCount; i++) {
       const angle = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.4;
       const velocity = speed * (.45 + Math.random() * .75);
-      run.particles.push({
-        x, y,
-        vx: Math.cos(angle) * velocity,
-        vy: Math.sin(angle) * velocity,
-        gravity: 720,
-        drag: .985,
-        size: 2 + Math.random() * 4,
-        color,
-        life: .45 + Math.random() * .4,
-        maxLife: .85,
-        shape: Math.random() < .25 ? 'star' : 'circle',
-        rotation: Math.random() * TAU,
-        vrot: (Math.random() - .5) * 8,
-      });
+      const slot = acquireFx(run);
+      slot.kind = 'particle';
+      slot.x = x;
+      slot.y = y;
+      slot.vx = Math.cos(angle) * velocity;
+      slot.vy = Math.sin(angle) * velocity;
+      slot.gravity = 720;
+      slot.drag = .985;
+      slot.size = 2 + Math.random() * 4;
+      slot.color = color;
+      slot.life = .45 + Math.random() * .4;
+      slot.maxLife = .85;
+      slot.shape = Math.random() < .25 ? 'star' : 'circle';
+      slot.rotation = Math.random() * TAU;
+      slot.vrot = (Math.random() - .5) * 8;
     }
   }
 
   function spawnDust(run) {
     const p = run.player;
-    const count = 2;
+    const count = state.reduceMotion ? 1 : 2;
     for (let i = 0; i < count; i++) {
-      run.particles.push({
-        x: p.x + 12 + Math.random() * 12,
-        y: p.y + PLAYER_H - 3,
-        vx: -55 - Math.random() * 55,
-        vy: -30 - Math.random() * 40,
-        gravity: -10,
-        drag: .96,
-        size: 3 + Math.random() * 4,
-        color: 'rgba(232,207,154,.72)',
-        life: .25 + Math.random() * .2,
-        maxLife: .45,
-        shape: 'circle',
-        rotation: 0,
-        vrot: 0,
-      });
+      const slot = acquireFx(run);
+      slot.kind = 'dust';
+      slot.x = p.x + 12 + Math.random() * 12;
+      slot.y = p.y + PLAYER_H - 3;
+      slot.vx = -55 - Math.random() * 55;
+      slot.vy = -30 - Math.random() * 40;
+      slot.gravity = -10;
+      slot.drag = .96;
+      slot.size = 3 + Math.random() * 4;
+      slot.color = 'rgba(232,207,154,.72)';
+      slot.life = .25 + Math.random() * .2;
+      slot.maxLife = .45;
+      slot.rotation = 0;
+      slot.vrot = 0;
     }
+  }
+
+  function spawnSparkle(run, x, y, color = '#ffe24e') {
+    const count = state.reduceMotion ? 3 : 6;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * TAU + Math.random() * .35;
+      const velocity = 55 + Math.random() * 80;
+      const slot = acquireFx(run);
+      slot.kind = 'sparkle';
+      slot.x = x;
+      slot.y = y;
+      slot.vx = Math.cos(angle) * velocity;
+      slot.vy = Math.sin(angle) * velocity;
+      slot.gravity = 30;
+      slot.drag = .94;
+      slot.size = 3.5 + Math.random() * 3;
+      slot.color = color;
+      slot.life = .3 + Math.random() * .12;
+      slot.maxLife = .42;
+      slot.shape = 'sparkle';
+      slot.rotation = Math.random() * TAU;
+      slot.vrot = (Math.random() - .5) * 4;
+    }
+  }
+
+  function spawnTrail(run) {
+    if (state.reduceMotion) return;
+    if (countActiveFx(run, 'trail') >= FX_TRAIL_LIMIT) return;
+    const p = run.player;
+    const slot = acquireFx(run);
+    slot.kind = 'trail';
+    slot.x = p.x + p.w / 2;
+    slot.y = p.y + p.h + 2;
+    slot.mode = run.dead ? 'dying' : p.onGround ? 'run' : (p.vy < 0 ? 'jump' : 'fall');
+    slot.runPhase = run.runPhase;
+    slot.grounded = p.onGround;
+    slot.vy = p.vy;
+    slot.life = .16;
+    slot.maxLife = .16;
+    slot.alpha = .13;
+    slot.squashX = p.squashX || 1;
+    slot.squashY = p.squashY || 1;
+  }
+
+  function spawnSpeedLine(run) {
+    if (state.reduceMotion) return;
+    if (countActiveFx(run, 'speedLine') >= FX_SPEED_LINE_LIMIT) return;
+    const slot = acquireFx(run);
+    slot.kind = 'speedLine';
+    slot.x = DESIGN_W + 20 + Math.random() * 80;
+    slot.y = Math.random() < .5
+      ? 40 + Math.random() * 100
+      : DESIGN_H - 140 + Math.random() * 80;
+    slot.vx = -(run.speed * 1.8 + 520);
+    slot.length = 26 + Math.random() * 48;
+    slot.life = .22;
+    slot.maxLife = .22;
+    slot.alpha = .34 + Math.random() * .16;
   }
 
   function collectCoin(run, coin) {
@@ -5598,7 +5764,8 @@
     run.coins++;
     run.scoreFloat += 100;
     audio.sfx('coin');
-    spawnBurst(run, coin.x, coin.y, '#ffe24e', 8, 130);
+    spawnSparkle(run, coin.x, coin.y);
+    spawnBurst(run, coin.x, coin.y, '#ffe24e', 4, 110);
     const perHeart = (run.rules && run.rules.coinsPerHeart) || 30;
     const canHeal = !run.rules || run.rules.heal !== false;
     if (canHeal && !run.dead && run.hearts < run.maxHearts) {
@@ -5616,11 +5783,13 @@
   }
 
   function processJumpInput(run) {
-    if (run.player.jumpBuffer <= 0) return;
     const p = run.player;
     const jumpScale = Math.sqrt((run.rules && run.rules.jumpHeightScale) || 1);
-    const canGroundJump = p.onGround || p.coyote > 0;
-    if (canGroundJump) {
+
+    if (p.jumpPending) {
+      if (p.jumpAnticipation > 0) return;
+      p.jumpPending = false;
+      if (!(p.onGround || p.coyote > 0)) return;
       p.vy = JUMP_V * jumpScale;
       p.onGround = false;
       p.coyote = 0;
@@ -5634,6 +5803,16 @@
       audio.sfx('jump');
       spawnBurst(run, p.x + PLAYER_W / 2, p.y + PLAYER_H, 'rgba(245,226,177,.8)', 6, 90);
       checkAchievements(run);
+      return;
+    }
+
+    if (p.jumpBuffer <= 0) return;
+    const canGroundJump = p.onGround || p.coyote > 0;
+    if (canGroundJump) {
+      p.jumpPending = true;
+      p.jumpAnticipation = JUMP_ANTICIPATION;
+      p.jumpBuffer = 0;
+      p.jumpHeld = true;
       return;
     }
     if (p.jumps < 2) {
@@ -5661,7 +5840,7 @@
     run.playTime += dt;
     run.goTimer = Math.max(0, run.goTimer - dt);
     run.invincible = Math.max(0, run.invincible - dt);
-    run.shake = Math.max(0, run.shake - dt * 2.3);
+    run.shake = Math.max(0, run.shake - dt * 70);
     run.comboTimer = Math.max(0, run.comboTimer - dt);
     if (run.comboTimer <= 0 && run.combo > 0) {
       run.combo = 0;
@@ -5669,6 +5848,18 @@
     }
 
     run.speed = Math.min(run.rules.maxSpeed, 330 + (p.x - run.startX) * .012 + run.time * 1.2);
+    const speedRatio = run.speed / run.rules.maxSpeed;
+    const trailThreshold = (run.rules.key === 'hard' || run.rules.key === 'extreme') ? .72 : .8;
+    run.trailTimer = Math.max(0, (run.trailTimer || 0) - dt);
+    run.speedLineTimer = Math.max(0, (run.speedLineTimer || 0) - dt);
+    if (!run.dead && speedRatio >= trailThreshold && run.trailTimer <= 0) {
+      spawnTrail(run);
+      run.trailTimer = .04;
+    }
+    if (!run.dead && speedRatio >= .86 && run.speedLineTimer <= 0) {
+      spawnSpeedLine(run);
+      run.speedLineTimer = .08;
+    }
     const atSpeedCap = (run.rules.key === 'hard' || run.rules.key === 'extreme')
       && run.speed >= run.rules.maxSpeed - .5;
     run.speedHoldTime = atSpeedCap ? (run.speedHoldTime || 0) + dt : 0;
@@ -5685,6 +5876,8 @@
     p.airTime += dt;
     p.coyote = Math.max(0, p.coyote - dt);
     p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    p.jumpAnticipation = Math.max(0, p.jumpAnticipation - dt);
+    p.landTimer = Math.max(0, p.landTimer - dt);
 
     const gravity = p.jumpHeld && p.vy < 0 ? HOLD_GRAVITY : GRAVITY;
     p.vy = Math.min(MAX_FALL, p.vy + gravity * dt);
@@ -5717,8 +5910,11 @@
         }
       }
       if (landingTop !== null) {
-        if (p.vy > 470) {
-          spawnBurst(run, p.x + p.w / 2, landingTop, 'rgba(244,226,178,.8)', 5, 70);
+        const landingSpeed = p.vy;
+        const holdJump = p.jumpPending;
+        if (landingSpeed > 900) {
+          spawnBurst(run, p.x + p.w / 2, landingTop, 'rgba(244,226,178,.8)', 6, 80);
+          run.shake = Math.max(run.shake, 5);
         }
         p.y = landingTop - p.h;
         p.vy = 0;
@@ -5726,7 +5922,12 @@
         p.jumps = 0;
         p.coyote = .09;
         p.doubleJumped = false;
-        p.jumpBuffer = Math.max(p.jumpBuffer, p.jumpBuffer);
+        if (!holdJump) {
+          p.jumpPending = false;
+          p.jumpAnticipation = 0;
+          p.landTimer = .1;
+          p.landStrength = clamp(landingSpeed / 900, .35, 1);
+        }
       }
     }
 
@@ -5740,7 +5941,7 @@
           p.y = block.y + block.h;
           p.vy = 0;
           bumpBlock(run, block);
-          run.shake = Math.max(run.shake, .06);
+          run.shake = Math.max(run.shake, 2);
           break;
         }
       }
@@ -5766,7 +5967,7 @@
         if (p.vy < 0) {
           p.vy = 0;
           bumpBlock(run, block);
-          run.shake = Math.max(run.shake, .06);
+          run.shake = Math.max(run.shake, 2);
         }
       }
       break;
@@ -5879,9 +6080,11 @@
         run.airStompChain = (run.airStompChain || 0) + 1;
         updateComboBadge();
         audio.sfx('stomp');
-        spawnBurst(run, enemy.x, enemy.y + 17, '#ffd66b', 12, 190);
+        spawnBurst(run, enemy.x, enemy.y + 17, enemy.flying ? '#9fd8ff' : '#c77a45', 14, 210);
+        spawnSparkle(run, enemy.x, enemy.y + 16, '#ffe9a8');
         popup(run, enemy.x, enemy.y - 10, `+${formatNumber(points)}`, '#fff3a8');
-        run.shake = Math.max(run.shake, .12);
+        run.shake = Math.max(run.shake, 5);
+        run.hitStopUntil = performance.now() + STOMP_HIT_STOP_MS;
       } else if (run.invincible <= 0) {
         hurtByEnemy(run, enemy);
         p.vy = -380;
@@ -5916,6 +6119,17 @@
     // coins
     for (const coin of run.coinsArr) {
       if (coin.collected) continue;
+      const dx = (p.x + p.w / 2) - coin.x;
+      const dy = (p.y + p.h * .55) - coin.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 50 || coin.magnet) {
+        coin.magnet = true;
+        if (dist > .5) {
+          const pull = Math.min(dist, 420 * dt);
+          coin.x += (dx / dist) * pull;
+          coin.y += (dy / dist) * pull;
+        }
+      }
       if (Math.abs(coin.x - (p.x + p.w / 2)) > 82) continue;
       const closestX = clamp(coin.x, p.x, p.x + p.w);
       const closestY = clamp(coin.y, p.y, p.y + p.h);
@@ -5923,15 +6137,6 @@
         collectCoin(run, coin);
       }
     }
-
-    // block coin animations
-    for (const coin of run.blockCoins) {
-      coin.y += coin.vy * dt;
-      coin.vy += 1250 * dt;
-      coin.rotation += dt * 9;
-      coin.life -= dt;
-    }
-    run.blockCoins = run.blockCoins.filter((coin) => coin.life > 0);
 
     for (const block of run.blocks) block.bump = Math.max(0, block.bump - dt);
 
@@ -5956,7 +6161,6 @@
     run.spikes = run.spikes.filter((spike) => spike.x + spike.w > minX);
     run.enemies = run.enemies.filter((enemy) => enemy.x > minX - 200);
     run.coinsArr = run.coinsArr.filter((coin) => !coin.collected && coin.x > minX - 100);
-    run.popups = run.popups.filter((popupItem) => popupItem.x > minX - 200);
     // Keep grounds used for rescue until they are well behind.
     run.grounds = run.grounds.filter((ground) => ground.x + ground.w > minX);
     while (run.grounds.length > 28) run.grounds.shift();
@@ -5976,22 +6180,37 @@
     }
   }
 
-  function updateParticles(run, dt) {
-    for (const particle of run.particles) {
-      particle.vy += particle.gravity * dt;
-      particle.vx *= Math.pow(particle.drag, dt * 60);
-      particle.x += particle.vx * dt;
-      particle.y += particle.vy * dt;
-      particle.rotation += particle.vrot * dt;
-      particle.life -= dt;
+  function updateEffects(run, dt) {
+    for (const slot of run.fx) {
+      if (!slot.active) continue;
+      if (slot.kind === 'particle' || slot.kind === 'dust' || slot.kind === 'sparkle') {
+        slot.vy += slot.gravity * dt;
+        slot.vx *= Math.pow(slot.drag, dt * 60);
+        slot.x += slot.vx * dt;
+        slot.y += slot.vy * dt;
+        slot.rotation += slot.vrot * dt;
+      } else if (slot.kind === 'popup') {
+        slot.y -= 38 * dt;
+      } else if (slot.kind === 'speedLine') {
+        slot.x += slot.vx * dt;
+      } else if (slot.kind === 'blockCoin') {
+        slot.y += slot.vy * dt;
+        slot.vy += 1250 * dt;
+        slot.rotation += dt * 9;
+      } else if (slot.kind === 'confetti') {
+        slot.vy += 45 * dt;
+        slot.wobble += dt * 2;
+        slot.x += slot.vx * dt + Math.sin(slot.wobble) * 18 * dt;
+        slot.y += slot.vy * dt;
+        slot.rotation += slot.vrot * dt;
+      }
+      slot.life -= dt;
+      if (slot.life <= 0) slot.active = false;
     }
-    run.particles = run.particles.filter((particle) => particle.life > 0);
+  }
 
-    for (const popupItem of run.popups) {
-      popupItem.y -= 38 * dt;
-      popupItem.life -= dt;
-    }
-    run.popups = run.popups.filter((popupItem) => popupItem.life > 0);
+  function updateParticles(run, dt) {
+    updateEffects(run, dt);
   }
 
   function updateDying(dt) {
@@ -5999,19 +6218,12 @@
     if (!run) return;
     run.time += dt;
     run.deathTimer += dt;
-    run.shake = Math.max(0, run.shake - dt * 1.8);
+    run.shake = Math.max(0, run.shake - dt * 70);
     if (run.deathReason !== 'pit') run.player.x += 24 * dt;
     run.player.vy = Math.min(MAX_FALL, run.player.vy + 1860 * dt);
     run.player.y += run.player.vy * dt;
     run.player.spin = (run.player.spin || 0) + dt * 3.6;
     updateParticles(run, dt);
-    for (const particle of run.confetti) {
-      particle.vy += 45 * dt;
-      particle.sway += dt * 2;
-      particle.x += particle.vx * dt + Math.sin(particle.sway) * 18 * dt;
-      particle.y += particle.vy * dt;
-      particle.rot += particle.vrot * dt;
-    }
     if (run.deathTimer > 1.25 && !run.overShown) {
       run.overShown = true;
       finishGameOver();
@@ -6024,14 +6236,7 @@
       state.menuCamera += dt * 22;
     } else if (state.mode === 'gameover' && state.run) {
       state.run.time += dt;
-      for (const particle of state.run.confetti) {
-        particle.vy += 45 * dt;
-        particle.sway += dt * 2;
-        particle.x += particle.vx * dt + Math.sin(particle.sway) * 18 * dt;
-        particle.y += particle.vy * dt;
-        particle.rot += particle.vrot * dt;
-      }
-      state.run.confetti = state.run.confetti.filter((particle) => particle.y < DESIGN_H + 40);
+      updateParticles(state.run, dt);
     }
   }
 
@@ -6688,6 +6893,23 @@
     }
 
     const blink = (run.time % 3.7) > 3.58;
+    let squashX = 1;
+    let squashY = 1;
+    if (p.jumpPending && p.jumpAnticipation > 0) {
+      squashX = 1.22;
+      squashY = .76;
+    } else if (p.landTimer > 0) {
+      const k = clamp(p.landTimer / .1, 0, 1) * clamp(p.landStrength || 1, .35, 1);
+      squashX = 1 + .28 * k;
+      squashY = 1 - .28 * k;
+    } else if (!p.onGround && !run.dead) {
+      squashY = p.vy < 0
+        ? 1 + clamp(-p.vy / 1600, 0, .16)
+        : 1 + clamp(p.vy / 2400, 0, .12);
+      squashX = 1 / squashY;
+    }
+    p.squashX = squashX;
+    p.squashY = squashY;
     drawRunner(ctx, selectedAvatar(), sx, feet, {
       grounded: p.onGround,
       vy: p.vy,
@@ -6698,6 +6920,8 @@
       airTime: p.airTime,
       spin: p.spin || 0,
       doubleJumped: p.doubleJumped && !p.onGround,
+      squashX,
+      squashY,
       artScale: 1.1,
     });
     ctx.globalAlpha = 1;
@@ -6719,39 +6943,70 @@
   }
 
   function drawBlockCoins(run) {
-    for (const coin of run.blockCoins) {
-      const alpha = clamp(coin.life / coin.maxLife, 0, 1);
+    for (const slot of run.fx) {
+      if (!slot.active || slot.kind !== 'blockCoin') continue;
+      const alpha = clamp(slot.life / slot.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
-      drawCoin(coin.x - run.cameraX, coin.y, run.time, 0, .9);
+      drawCoin(slot.x - run.cameraX, slot.y, run.time, 0, .9);
       ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawTrails(run) {
+    for (const slot of run.fx) {
+      if (!slot.active || slot.kind !== 'trail') continue;
+      const alpha = clamp(slot.life / slot.maxLife, 0, 1) * (slot.alpha || .3);
+      drawRunner(ctx, selectedAvatar(), slot.x - run.cameraX, slot.y, {
+        grounded: slot.grounded,
+        vy: slot.vy,
+        runPhase: slot.runPhase,
+        mode: slot.mode,
+        alpha,
+        squashX: slot.squashX,
+        squashY: slot.squashY,
+        artScale: 1.1,
+      });
     }
   }
 
   function drawParticles(run, layer = 'all') {
     if (layer !== 'popups') {
-      for (const particle of run.particles) {
-        const alpha = clamp(particle.life / particle.maxLife, 0, 1);
-        const sx = particle.x - run.cameraX;
+      for (const slot of run.fx) {
+        if (!slot.active || !['particle', 'dust', 'sparkle'].includes(slot.kind)) continue;
+        const alpha = clamp(slot.life / slot.maxLife, 0, 1);
+        const sx = slot.x - run.cameraX;
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.translate(sx, particle.y);
-        ctx.rotate(particle.rotation);
-        if (particle.shape === 'star') {
-          ctx.fillStyle = particle.color;
+        ctx.translate(sx, slot.y);
+        ctx.rotate(slot.rotation);
+        if (slot.shape === 'sparkle') {
+          ctx.fillStyle = slot.color;
           ctx.beginPath();
           for (let i = 0; i < 4; i++) {
             ctx.rotate(Math.PI / 2);
-            ctx.moveTo(0, -particle.size * 1.8);
-            ctx.quadraticCurveTo(particle.size * .2, -particle.size * .2, particle.size * 1.6, 0);
-            ctx.quadraticCurveTo(particle.size * .2, particle.size * .2, 0, particle.size * 1.8);
-            ctx.quadraticCurveTo(-particle.size * .2, particle.size * .2, -particle.size * 1.6, 0);
-            ctx.quadraticCurveTo(-particle.size * .2, -particle.size * .2, 0, -particle.size * 1.8);
+            ctx.moveTo(0, -slot.size * 2.3);
+            ctx.quadraticCurveTo(slot.size * .25, -slot.size * .25, slot.size * 2.1, 0);
+            ctx.quadraticCurveTo(slot.size * .25, slot.size * .25, 0, slot.size * 2.3);
+            ctx.quadraticCurveTo(-slot.size * .25, slot.size * .25, -slot.size * 2.1, 0);
+            ctx.quadraticCurveTo(-slot.size * .25, -slot.size * .25, 0, -slot.size * 2.3);
+          }
+          ctx.fill();
+        } else if (slot.shape === 'star') {
+          ctx.fillStyle = slot.color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.moveTo(0, -slot.size * 1.8);
+            ctx.quadraticCurveTo(slot.size * .2, -slot.size * .2, slot.size * 1.6, 0);
+            ctx.quadraticCurveTo(slot.size * .2, slot.size * .2, 0, slot.size * 1.8);
+            ctx.quadraticCurveTo(-slot.size * .2, slot.size * .2, -slot.size * 1.6, 0);
+            ctx.quadraticCurveTo(-slot.size * .2, -slot.size * .2, 0, -slot.size * 1.8);
           }
           ctx.fill();
         } else {
-          ctx.fillStyle = particle.color;
+          ctx.fillStyle = slot.color;
           ctx.beginPath();
-          ctx.arc(0, 0, particle.size, 0, TAU);
+          ctx.arc(0, 0, slot.size, 0, TAU);
           ctx.fill();
         }
         ctx.restore();
@@ -6759,35 +7014,55 @@
     }
 
     if (layer !== 'particles') {
-      for (const item of run.popups) {
-        const progress = 1 - item.life / item.maxLife;
-        const alpha = clamp(item.life / item.maxLife, 0, 1);
+      for (const slot of run.fx) {
+        if (!slot.active) continue;
+        if (slot.kind === 'speedLine') {
+          const alpha = clamp(slot.life / slot.maxLife, 0, 1) * slot.alpha;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#fffbe8';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = 'rgba(255, 250, 220, .7)';
+          ctx.shadowBlur = 7;
+          ctx.beginPath();
+          ctx.moveTo(slot.x, slot.y);
+          ctx.lineTo(slot.x + slot.length, slot.y);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+        if (slot.kind !== 'popup') continue;
+        const progress = 1 - slot.life / slot.maxLife;
+        const alpha = clamp(slot.life / slot.maxLife, 0, 1);
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.translate(item.x - run.cameraX, item.y);
-        ctx.scale(1 + easeOutCubic(progress) * .14, 1 + easeOutCubic(progress) * .14);
+        ctx.translate(slot.x - run.cameraX, slot.y);
+        const popScale = 1 + easeOutCubic(progress) * .14;
+        ctx.scale(popScale * slot.scale, popScale * slot.scale);
         ctx.font = '900 16px "Arial Black", "Microsoft YaHei UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 5;
         ctx.strokeStyle = 'rgba(41,34,23,.42)';
-        ctx.strokeText(item.text, 0, 0);
-        ctx.fillStyle = item.color;
-        ctx.fillText(item.text, 0, 0);
+        ctx.strokeText(slot.text, 0, 0);
+        ctx.fillStyle = slot.color;
+        ctx.fillText(slot.text, 0, 0);
         ctx.restore();
       }
     }
   }
 
   function drawConfetti(run) {
-    for (const piece of run.confetti) {
-      if (piece.x < -30 || piece.x > DESIGN_W + 30 || piece.y > DESIGN_H + 20) continue;
+    for (const slot of run.fx) {
+      if (!slot.active || slot.kind !== 'confetti') continue;
+      if (slot.x < -30 || slot.x > DESIGN_W + 30 || slot.y > DESIGN_H + 20) continue;
       ctx.save();
       ctx.globalAlpha = .82;
-      ctx.translate(piece.x, piece.y);
-      ctx.rotate(piece.rot);
-      ctx.fillStyle = piece.color;
-      ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h * (0.4 + Math.abs(Math.sin(piece.sway)) * .6));
+      ctx.translate(slot.x, slot.y);
+      ctx.rotate(slot.rotation);
+      ctx.fillStyle = slot.color;
+      ctx.fillRect(-slot.w / 2, -slot.h / 2, slot.w, slot.h * (0.4 + Math.abs(Math.sin(slot.wobble)) * .6));
       ctx.restore();
     }
   }
@@ -7822,6 +8097,23 @@
     }
 
     const blink = (run.time % 3.7) > 3.58;
+    let squashX = 1;
+    let squashY = 1;
+    if (p.jumpPending && p.jumpAnticipation > 0) {
+      squashX = 1.22;
+      squashY = .76;
+    } else if (p.landTimer > 0) {
+      const k = clamp(p.landTimer / .1, 0, 1) * clamp(p.landStrength || 1, .35, 1);
+      squashX = 1 + .28 * k;
+      squashY = 1 - .28 * k;
+    } else if (!p.onGround && !run.dead) {
+      squashY = p.vy < 0
+        ? 1 + clamp(-p.vy / 1600, 0, .16)
+        : 1 + clamp(p.vy / 2400, 0, .12);
+      squashX = 1 / squashY;
+    }
+    p.squashX = squashX;
+    p.squashY = squashY;
     drawRunner(ctx, selectedAvatar(), sx, feet, {
       grounded: p.onGround,
       vy: p.vy,
@@ -7832,6 +8124,8 @@
       airTime: p.airTime,
       spin: p.spin || 0,
       doubleJumped: p.doubleJumped && !p.onGround,
+      squashX,
+      squashY,
       artScale: 1.1,
     });
     ctx.globalAlpha = 1;
@@ -7853,39 +8147,70 @@
   }
 
   function drawBlockCoins(run) {
-    for (const coin of run.blockCoins) {
-      const alpha = clamp(coin.life / coin.maxLife, 0, 1);
+    for (const slot of run.fx) {
+      if (!slot.active || slot.kind !== 'blockCoin') continue;
+      const alpha = clamp(slot.life / slot.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
-      drawCoin(coin.x - run.cameraX, coin.y, run.time, 0, .9);
+      drawCoin(slot.x - run.cameraX, slot.y, run.time, 0, .9);
       ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawTrails(run) {
+    for (const slot of run.fx) {
+      if (!slot.active || slot.kind !== 'trail') continue;
+      const alpha = clamp(slot.life / slot.maxLife, 0, 1) * (slot.alpha || .3);
+      drawRunner(ctx, selectedAvatar(), slot.x - run.cameraX, slot.y, {
+        grounded: slot.grounded,
+        vy: slot.vy,
+        runPhase: slot.runPhase,
+        mode: slot.mode,
+        alpha,
+        squashX: slot.squashX,
+        squashY: slot.squashY,
+        artScale: 1.1,
+      });
     }
   }
 
   function drawParticles(run, layer = 'all') {
     if (layer !== 'popups') {
-      for (const particle of run.particles) {
-        const alpha = clamp(particle.life / particle.maxLife, 0, 1);
-        const sx = particle.x - run.cameraX;
+      for (const slot of run.fx) {
+        if (!slot.active || !['particle', 'dust', 'sparkle'].includes(slot.kind)) continue;
+        const alpha = clamp(slot.life / slot.maxLife, 0, 1);
+        const sx = slot.x - run.cameraX;
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.translate(sx, particle.y);
-        ctx.rotate(particle.rotation);
-        if (particle.shape === 'star') {
-          ctx.fillStyle = particle.color;
+        ctx.translate(sx, slot.y);
+        ctx.rotate(slot.rotation);
+        if (slot.shape === 'sparkle') {
+          ctx.fillStyle = slot.color;
           ctx.beginPath();
           for (let i = 0; i < 4; i++) {
             ctx.rotate(Math.PI / 2);
-            ctx.moveTo(0, -particle.size * 1.8);
-            ctx.quadraticCurveTo(particle.size * .2, -particle.size * .2, particle.size * 1.6, 0);
-            ctx.quadraticCurveTo(particle.size * .2, particle.size * .2, 0, particle.size * 1.8);
-            ctx.quadraticCurveTo(-particle.size * .2, particle.size * .2, -particle.size * 1.6, 0);
-            ctx.quadraticCurveTo(-particle.size * .2, -particle.size * .2, 0, -particle.size * 1.8);
+            ctx.moveTo(0, -slot.size * 2.3);
+            ctx.quadraticCurveTo(slot.size * .25, -slot.size * .25, slot.size * 2.1, 0);
+            ctx.quadraticCurveTo(slot.size * .25, slot.size * .25, 0, slot.size * 2.3);
+            ctx.quadraticCurveTo(-slot.size * .25, slot.size * .25, -slot.size * 2.1, 0);
+            ctx.quadraticCurveTo(-slot.size * .25, -slot.size * .25, 0, -slot.size * 2.3);
+          }
+          ctx.fill();
+        } else if (slot.shape === 'star') {
+          ctx.fillStyle = slot.color;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.moveTo(0, -slot.size * 1.8);
+            ctx.quadraticCurveTo(slot.size * .2, -slot.size * .2, slot.size * 1.6, 0);
+            ctx.quadraticCurveTo(slot.size * .2, slot.size * .2, 0, slot.size * 1.8);
+            ctx.quadraticCurveTo(-slot.size * .2, slot.size * .2, -slot.size * 1.6, 0);
+            ctx.quadraticCurveTo(-slot.size * .2, -slot.size * .2, 0, -slot.size * 1.8);
           }
           ctx.fill();
         } else {
-          ctx.fillStyle = particle.color;
+          ctx.fillStyle = slot.color;
           ctx.beginPath();
-          ctx.arc(0, 0, particle.size, 0, TAU);
+          ctx.arc(0, 0, slot.size, 0, TAU);
           ctx.fill();
         }
         ctx.restore();
@@ -7893,35 +8218,55 @@
     }
 
     if (layer !== 'particles') {
-      for (const item of run.popups) {
-        const progress = 1 - item.life / item.maxLife;
-        const alpha = clamp(item.life / item.maxLife, 0, 1);
+      for (const slot of run.fx) {
+        if (!slot.active) continue;
+        if (slot.kind === 'speedLine') {
+          const alpha = clamp(slot.life / slot.maxLife, 0, 1) * slot.alpha;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#fffbe8';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = 'rgba(255, 250, 220, .7)';
+          ctx.shadowBlur = 7;
+          ctx.beginPath();
+          ctx.moveTo(slot.x, slot.y);
+          ctx.lineTo(slot.x + slot.length, slot.y);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+        if (slot.kind !== 'popup') continue;
+        const progress = 1 - slot.life / slot.maxLife;
+        const alpha = clamp(slot.life / slot.maxLife, 0, 1);
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.translate(item.x - run.cameraX, item.y);
-        ctx.scale(1 + easeOutCubic(progress) * .14, 1 + easeOutCubic(progress) * .14);
+        ctx.translate(slot.x - run.cameraX, slot.y);
+        const popScale = 1 + easeOutCubic(progress) * .14;
+        ctx.scale(popScale * slot.scale, popScale * slot.scale);
         ctx.font = '900 16px "Arial Black", "Microsoft YaHei UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 5;
         ctx.strokeStyle = 'rgba(41,34,23,.42)';
-        ctx.strokeText(item.text, 0, 0);
-        ctx.fillStyle = item.color;
-        ctx.fillText(item.text, 0, 0);
+        ctx.strokeText(slot.text, 0, 0);
+        ctx.fillStyle = slot.color;
+        ctx.fillText(slot.text, 0, 0);
         ctx.restore();
       }
     }
   }
 
   function drawConfetti(run) {
-    for (const piece of run.confetti) {
-      if (piece.x < -30 || piece.x > DESIGN_W + 30 || piece.y > DESIGN_H + 20) continue;
+    for (const slot of run.fx) {
+      if (!slot.active || slot.kind !== 'confetti') continue;
+      if (slot.x < -30 || slot.x > DESIGN_W + 30 || slot.y > DESIGN_H + 20) continue;
       ctx.save();
       ctx.globalAlpha = .82;
-      ctx.translate(piece.x, piece.y);
-      ctx.rotate(piece.rot);
-      ctx.fillStyle = piece.color;
-      ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h * (0.4 + Math.abs(Math.sin(piece.sway)) * .6));
+      ctx.translate(slot.x, slot.y);
+      ctx.rotate(slot.rotation);
+      ctx.fillStyle = slot.color;
+      ctx.fillRect(-slot.w / 2, -slot.h / 2, slot.w, slot.h * (0.4 + Math.abs(Math.sin(slot.wobble)) * .6));
       ctx.restore();
     }
   }
@@ -7976,9 +8321,8 @@
     let shakeX = 0;
     let shakeY = 0;
     if (run.shake > 0) {
-      const strength = run.shake * 16;
-      shakeX = (Math.random() - .5) * strength;
-      shakeY = (Math.random() - .5) * strength;
+      shakeX = (Math.random() - .5) * run.shake;
+      shakeY = (Math.random() - .5) * run.shake;
     }
     ctx.save();
     ctx.translate(shakeX, shakeY);
@@ -8008,6 +8352,7 @@
       drawEnemies(run);
     }
     drawParticles(run, 'particles');
+    drawTrails(run);
     if (!run.dead || run.deathTimer < 1.4) drawPlayer(run);
     drawParticles(run, 'popups');
     ctx.restore();
@@ -8452,6 +8797,14 @@
     const dtRaw = state.lastTime ? (now - state.lastTime) / 1000 : 1 / 60;
     state.lastTime = now;
     const dt = Math.min(.05, Math.max(0, dtRaw));
+
+    if (state.mode === 'playing' && state.run && state.run.hitStopUntil > performance.now()) {
+      state.accumulator = 0;
+      state.lastTime = now;
+      renderScene(nowSeconds);
+      window.requestAnimationFrame(frame);
+      return;
+    }
 
     if (state.mode === 'playing') {
       state.accumulator += dt;

@@ -340,6 +340,16 @@ label:focus-visible {
   backdrop-filter: blur(8px);
 }
 
+.hud-score.is-pop {
+  animation: scorePop .22s cubic-bezier(.2, 1.4, .4, 1);
+}
+
+@keyframes scorePop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.055); }
+  100% { transform: scale(1); }
+}
+
 .hud-label {
   display: block;
   color: #ffe589;
@@ -3330,8 +3340,17 @@ kbd {
   animation: flashOut .46s ease-out;
 }
 
+.screen-flash.is-damage.is-active {
+  animation: damageFlash .32s ease-out;
+}
+
 @keyframes flashOut {
   0% { opacity: .72; }
+  100% { opacity: 0; }
+}
+
+@keyframes damageFlash {
+  0% { opacity: .3; }
   100% { opacity: 0; }
 }
 
