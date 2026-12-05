@@ -54,6 +54,7 @@
     stats: 'mario-run-stats-v1',
     theme: 'mario-run-theme-v1',
     dayNight: 'mario-run-day-night-v1',
+    backgroundPreset: 'mario-run-background-preset-v1',
     reduceMotion: 'mario-run-reduce-motion-v1',
     wechatSession: 'mario-run-wechat-session-v1',
     wechatLinked: 'mario-run-wechat-linked-v1',
@@ -2529,6 +2530,13 @@
     };
   }
 
+  const initialDayNightEnabled = readStore(STORAGE.dayNight, '1') !== '0';
+  const initialBackgroundPreset = (() => {
+    const stored = readStore(STORAGE.backgroundPreset, initialDayNightEnabled ? 'auto' : 'day');
+    if (['auto', 'day', 'dusk', 'night'].includes(stored)) return stored;
+    return initialDayNightEnabled ? 'auto' : 'day';
+  })();
+
   const state = {
     mode: 'menu',
     selected: 'mario',
@@ -2538,7 +2546,8 @@
     difficulty: isModeKey(readStore(STORAGE.mode, '')) ? readStore(STORAGE.mode, 'normal') : 'normal',
     themePreference: ['auto', 'day', 'dusk', 'night'].includes(readStore(STORAGE.theme, 'auto')) ? readStore(STORAGE.theme, 'auto') : 'auto',
     backgroundTheme: 'day',
-    dayNightEnabled: readStore(STORAGE.dayNight, '1') !== '0',
+    backgroundPreset: initialBackgroundPreset,
+    dayNightEnabled: initialBackgroundPreset === 'auto',
     reduceMotion: readStore(STORAGE.reduceMotion, null) === '1',
     nickname: (readStore(STORAGE.nickname, '') || '').trim().slice(0, 12),
     nicknameChanges: loadNicknameChanges(),
@@ -3346,10 +3355,26 @@
     }
   }
 
-  function toggleDayNight() {
-    state.dayNightEnabled = !state.dayNightEnabled;
+  function updateBackgroundPresetUI() {
+    document.querySelectorAll('[data-background-preset]').forEach((button) => {
+      const active = button.dataset.backgroundPreset === state.backgroundPreset;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function setBackgroundPreset(preset) {
+    if (!['auto', 'day', 'dusk', 'night'].includes(preset)) return;
+    state.backgroundPreset = preset;
+    state.dayNightEnabled = preset === 'auto';
+    writeStore(STORAGE.backgroundPreset, preset);
     writeStore(STORAGE.dayNight, state.dayNightEnabled ? '1' : '0');
     updateDayNightUI();
+    updateBackgroundPresetUI();
+  }
+
+  function toggleDayNight() {
+    setBackgroundPreset(state.dayNightEnabled ? 'day' : 'auto');
   }
 
   function syncSettingsUI() {
@@ -3362,6 +3387,7 @@
     if (dom.themeSelect) dom.themeSelect.value = state.themePreference;
     if (dom.reduceMotionToggle) dom.reduceMotionToggle.checked = state.reduceMotion;
     updateDayNightUI();
+    updateBackgroundPresetUI();
   }
 
   function resetSettingsClearButtons() {
@@ -7121,17 +7147,19 @@
      ========================================================== */
 
   const DAY_NIGHT_CYCLE_SECONDS = 180;
+  const BACKGROUND_PRESET_PHASES = Object.freeze({ day: .24, dusk: .47, night: .70 });
   const DAY_NIGHT_PALETTES = [
-    { at: 0, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .25, night: .15 },
-    { at: .08, top: [110, 205, 238], upper: [196, 242, 246], lower: [236, 250, 238], bottom: [252, 248, 214], tint: [255, 185, 120], tintAlpha: .04, night: 0 },
+    { at: 0, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .30, night: .15 },
+    { at: .08, top: [110, 205, 238], upper: [196, 242, 246], lower: [236, 250, 238], bottom: [252, 248, 214], tint: [255, 165, 100], tintAlpha: .16, night: 0 },
     { at: .24, top: [100, 215, 247], upper: [176, 240, 248], lower: [228, 250, 240], bottom: [248, 246, 208], tint: [255, 255, 255], tintAlpha: 0, night: 0 },
-    { at: .40, top: [112, 196, 226], upper: [191, 232, 224], lower: [255, 225, 164], bottom: [255, 213, 151], tint: [255, 186, 112], tintAlpha: .08, night: 0 },
-    { at: .47, top: [92, 74, 130], upper: [216, 119, 118], lower: [255, 167, 92], bottom: [255, 210, 120], tint: [255, 128, 60], tintAlpha: .34, night: .15 },
-    { at: .55, top: [36, 38, 78], upper: [107, 67, 88], lower: [197, 102, 91], bottom: [230, 150, 105], tint: [90, 50, 70], tintAlpha: .40, night: .55 },
-    { at: .65, top: [5, 20, 40], upper: [10, 33, 58], lower: [18, 51, 76], bottom: [29, 67, 91], tint: [3, 14, 32], tintAlpha: .62, night: .95 },
-    { at: .84, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .56, night: .9 },
-    { at: .94, top: [38, 57, 91], upper: [105, 86, 112], lower: [213, 132, 107], bottom: [255, 196, 130], tint: [255, 150, 95], tintAlpha: .25, night: .35 },
-    { at: 1, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .25, night: .15 },
+    { at: .40, top: [112, 196, 226], upper: [191, 232, 224], lower: [255, 225, 164], bottom: [255, 213, 151], tint: [255, 186, 112], tintAlpha: .10, night: 0 },
+    { at: .47, top: [92, 74, 130], upper: [216, 119, 118], lower: [255, 167, 92], bottom: [255, 210, 120], tint: [255, 128, 60], tintAlpha: .40, night: .15 },
+    { at: .55, top: [36, 38, 78], upper: [107, 67, 88], lower: [197, 102, 91], bottom: [230, 150, 105], tint: [90, 50, 70], tintAlpha: .42, night: .55 },
+    { at: .65, top: [5, 20, 40], upper: [10, 33, 58], lower: [18, 51, 76], bottom: [29, 67, 91], tint: [3, 14, 32], tintAlpha: .46, night: .95 },
+    { at: .84, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .46, night: .9 },
+    { at: .96, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .46, night: .9 },
+    { at: .985, top: [38, 57, 91], upper: [105, 86, 112], lower: [213, 132, 107], bottom: [255, 196, 130], tint: [255, 150, 95], tintAlpha: .25, night: .35 },
+    { at: 1, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .30, night: .15 },
   ];
   const DAY_NIGHT_STARS = Array.from({ length: 44 }, (_, index) => {
     const seed = (n) => mod(Math.sin((index + 1) * n) * 43758.5453, 1);
@@ -7173,8 +7201,15 @@
   }
 
   function dayNightPhase() {
+    const presetPhase = BACKGROUND_PRESET_PHASES[state.backgroundPreset];
+    if (presetPhase !== undefined) return presetPhase;
     if (!state.dayNightEnabled) return .24;
     return mod(performance.now() / 1000 / DAY_NIGHT_CYCLE_SECONDS + .18, 1);
+  }
+
+  function nightGlowAmount() {
+    const palette = sampleDayNight(dayNightPhase());
+    return clamp((palette.night - .3) / .6, 0, 1);
   }
 
   function drawSky(phase) {
@@ -7212,11 +7247,22 @@
     ctx.fillRect(0, 0, DESIGN_W, DESIGN_H);
   }
 
+  function drawLandTint(phase, palette) {
+    if (palette.tintAlpha < .005) return;
+    const startY = DESIGN_H * .30;
+    const tint = ctx.createLinearGradient(0, startY, 0, DESIGN_H);
+    tint.addColorStop(0, rgbCss(palette.tint, 0));
+    tint.addColorStop(.32, rgbCss(palette.tint, palette.tintAlpha * .72));
+    tint.addColorStop(1, rgbCss(palette.tint, palette.tintAlpha * .34));
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, startY, DESIGN_W, DESIGN_H - startY);
+  }
+
   function drawCelestial(phase) {
     const isDay = phase < .5;
     const progress = isDay ? phase / .5 : (phase - .5) / .5;
-    const x = lerp(1030, 250, progress);
-    const y = DESIGN_H * .46 - Math.sin(progress * Math.PI) * DESIGN_H * .34;
+    const x = lerp(660, 270, progress);
+    const y = DESIGN_H * .52 - Math.sin(progress * Math.PI) * DESIGN_H * .34;
     const edgeFade = clamp(Math.min(progress / .06, (1 - progress) / .06, 1), 0, 1);
     if (edgeFade <= 0) return;
 
@@ -7320,8 +7366,8 @@
     }
   }
 
-  function drawMountainRange(camera) {
-    const drawRidge = (parallax, baseY, tile, fill, stroke, snow, snowAlpha) => {
+  function drawMountainRange(camera, palette) {
+    const drawRidge = (parallax, baseY, tile, fill, baseFill, stroke, snow, snowAlpha) => {
       const offset = mod(camera * parallax, tile);
       ctx.save();
       for (let i = -1; i < 4; i++) {
@@ -7336,8 +7382,14 @@
         ctx.lineTo(x + 340, baseY - 55);
         ctx.lineTo(x + 480, baseY);
         ctx.closePath();
+        ctx.fillStyle = baseFill;
+        ctx.fill();
         ctx.fillStyle = fill;
         ctx.fill();
+        if (palette.tintAlpha > .01) {
+          ctx.fillStyle = rgbCss(palette.tint, Math.min(.5, palette.tintAlpha * .85));
+          ctx.fill();
+        }
         ctx.strokeStyle = stroke;
         ctx.lineWidth = 1.4;
         ctx.stroke();
@@ -7365,8 +7417,8 @@
     };
 
     // two very distant, misty ridges
-    drawRidge(.045, 412, 760, 'rgba(156, 207, 202, .55)', 'rgba(114, 174, 169, .22)', '#f5fffb', .42);
-    drawRidge(.075, 425, 820, 'rgba(118, 184, 177, .36)', 'rgba(84, 150, 143, .18)', '#effcf7', .3);
+    drawRidge(.045, 412, 760, 'rgba(156, 207, 202, .55)', 'rgba(91, 143, 145, .96)', 'rgba(114, 174, 169, .22)', '#f5fffb', .42);
+    drawRidge(.075, 425, 820, 'rgba(118, 184, 177, .36)', 'rgba(67, 112, 112, .96)', 'rgba(84, 150, 143, .18)', '#effcf7', .3);
   }
 
   function drawBalloon(camera, time) {
@@ -7593,12 +7645,13 @@
     drawClouds(camera, time);
     drawBirds(camera, time);
     drawBalloon(camera, time);
-    drawMountainRange(camera);
+    drawTimeTint(phase, palette);
+    drawStars(phase, palette);
+    drawCelestial(phase);
+    drawMountainRange(camera, palette);
     drawHillLayer(camera, time);
     drawBushes(camera);
-    drawTimeTint(phase, palette);
-    drawCelestial(phase);
-    drawStars(phase, palette);
+    drawLandTint(phase, palette);
   }
 
   /* ==========================================================
@@ -8438,10 +8491,11 @@
     ctx.save();
     ctx.translate(shakeX, shakeY);
     drawGrounds(run);
-    if (state.backgroundTheme === 'night') {
+    const nightGlow = nightGlowAmount();
+    if (nightGlow > .02) {
       ctx.save();
-      ctx.shadowColor = 'rgba(255, 247, 214, .62)';
-      ctx.shadowBlur = 5;
+      ctx.shadowColor = `rgba(255, 246, 205, ${.34 * nightGlow})`;
+      ctx.shadowBlur = 7 * nightGlow;
       drawPipes(run);
       drawSpikes(run);
       drawBlocks(run);
@@ -8451,12 +8505,21 @@
       drawSpikes(run);
       drawBlocks(run);
     }
-    drawCoins(run);
-    drawBlockCoins(run);
-    if (state.backgroundTheme === 'night') {
+    if (nightGlow > .02) {
       ctx.save();
-      ctx.shadowColor = 'rgba(255, 247, 214, .56)';
-      ctx.shadowBlur = 5;
+      ctx.shadowColor = `rgba(255, 214, 92, ${.46 * nightGlow})`;
+      ctx.shadowBlur = 11 * nightGlow;
+      drawCoins(run);
+      drawBlockCoins(run);
+      ctx.restore();
+    } else {
+      drawCoins(run);
+      drawBlockCoins(run);
+    }
+    if (nightGlow > .02) {
+      ctx.save();
+      ctx.shadowColor = `rgba(255, 224, 168, ${.4 * nightGlow})`;
+      ctx.shadowBlur = 9 * nightGlow;
       drawEnemies(run);
       ctx.restore();
     } else {
@@ -8486,22 +8549,24 @@
     const pitDeath = run.deathReason === 'pit';
     if (pitDeath) drawPlayer(run);
     drawGrounds(run);
-    if (state.backgroundTheme === 'night') {
+    const nightGlow = nightGlowAmount();
+    if (nightGlow > .02) {
       ctx.save();
-      ctx.shadowColor = 'rgba(255, 247, 214, .56)';
-      ctx.shadowBlur = 5;
+      ctx.shadowColor = `rgba(255, 238, 190, ${.38 * nightGlow})`;
+      ctx.shadowBlur = 8 * nightGlow;
       drawPipes(run);
       drawSpikes(run);
       drawBlocks(run);
       drawEnemies(run);
+      drawCoins(run);
       ctx.restore();
     } else {
       drawPipes(run);
       drawSpikes(run);
       drawBlocks(run);
       drawEnemies(run);
+      drawCoins(run);
     }
-    drawCoins(run);
     drawParticles(run, 'particles');
     if (!pitDeath && run.deathTimer < 1.5) drawPlayer(run);
     drawParticles(run, 'popups');
@@ -8747,6 +8812,13 @@
     dom.settingsCloseButton.addEventListener('click', closeSettings);
     dom.settingsDoneButton.addEventListener('click', closeSettings);
     if (dom.dayNightToggle) dom.dayNightToggle.addEventListener('click', toggleDayNight);
+    document.querySelectorAll('[data-background-preset]').forEach((button) => {
+      button.addEventListener('click', () => {
+        audio.unlock();
+        audio.sfx('click');
+        setBackgroundPreset(button.dataset.backgroundPreset);
+      });
+    });
     dom.settingsScreen.addEventListener('click', (event) => {
       if (event.target === dom.settingsScreen) closeSettings();
     });
@@ -9007,6 +9079,7 @@
     setupInput();
     updateNicknameUI();
     updateDayNightUI();
+    updateBackgroundPresetUI();
     initWechatAccount();
     if (!state.nickname) openNicknamePrompt();
     renderScene(performance.now() / 1000);

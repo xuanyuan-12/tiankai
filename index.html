@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://jwhfpixplrltncxeoydb.supabase.co" crossorigin>
   <title>超级马里奥 · 极速跑酷</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffcf3f'/%3E%3Cpath d='M12 30C12 16 22 9 32 9s20 7 20 21c0 5-3 8-8 8H20c-5 0-8-3-8-8Z' fill='%23ef3f45'/%3E%3Ccircle cx='32' cy='30' r='8' fill='%23fff9e9'/%3E%3Ctext x='32' y='35' font-family='Arial' font-weight='900' font-size='12' text-anchor='middle' fill='%23ef3f45'%3EM%3C/text%3E%3Cpath d='M10 33h44' stroke='%237a2027' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261205-v043">
+  <link rel="stylesheet" href="styles.css?v=20261205-v044">
 </head>
 <body>
   <div class="page-glow page-glow--one" aria-hidden="true"></div>
@@ -262,12 +262,22 @@
         <div class="settings-daynight">
           <div class="settings-daynight__text">
             <strong>昼夜更替</strong>
-            <small>太阳和月亮缓慢移动；黄昏、夜晚会切换相应的背景颜色。</small>
+            <small>自动模式下太阳和月亮缓慢移动；下方预设可固定时段。</small>
           </div>
           <button class="settings-toggle is-on" id="dayNightToggle" type="button" aria-pressed="true">
             <span class="settings-toggle__track" aria-hidden="true"><span class="settings-toggle__thumb"></span></span>
             <span id="dayNightToggleLabel">开启</span>
           </button>
+        </div>
+
+        <div class="settings-presets" role="group" aria-label="背景预设">
+          <span class="settings-presets__label">背景预设</span>
+          <div class="settings-presets__options">
+            <button class="settings-preset is-active" data-background-preset="auto" type="button" aria-pressed="true">自动</button>
+            <button class="settings-preset" data-background-preset="day" type="button" aria-pressed="false">白天</button>
+            <button class="settings-preset" data-background-preset="dusk" type="button" aria-pressed="false">黄昏</button>
+            <button class="settings-preset" data-background-preset="night" type="button" aria-pressed="false">夜晚</button>
+          </div>
         </div>
 
         <div class="settings-account">
@@ -297,7 +307,7 @@
         <div class="settings-about">
           <div class="settings-about__row">
             <span>当前版本</span>
-            <strong>v0.4.3</strong>
+            <strong>v0.4.4</strong>
           </div>
           <div class="settings-about__row">
             <span>制作人名单</span>
@@ -343,7 +353,7 @@
             <li>电脑：<b>空格</b> 或 <b>↑</b> 跳跃，空中再按一次可以二段跳。</li>
             <li>手机：点击屏幕上的<b>跳跃</b>按钮，再按一次二段跳。</li>
             <li><b>P</b> / <b>Esc</b> 暂停游戏。</li>
-            <li>右上角<b>设置</b>可以调整音乐、音效、昼夜更替和清理本机数据。</li>
+            <li>右上角<b>设置</b>可以调整音乐、音效、昼夜更替/背景预设和清理本机数据。</li>
             <li>主界面右上角的<b>问号</b>可以随时重新打开本页。</li>
           </ul>
 
