@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://jwhfpixplrltncxeoydb.supabase.co" crossorigin>
   <title>超级马里奥 · 极速跑酷</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffcf3f'/%3E%3Cpath d='M12 30C12 16 22 9 32 9s20 7 20 21c0 5-3 8-8 8H20c-5 0-8-3-8-8Z' fill='%23ef3f45'/%3E%3Ccircle cx='32' cy='30' r='8' fill='%23fff9e9'/%3E%3Ctext x='32' y='35' font-family='Arial' font-weight='900' font-size='12' text-anchor='middle' fill='%23ef3f45'%3EM%3C/text%3E%3Cpath d='M10 33h44' stroke='%237a2027' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261205-v044">
+  <link rel="stylesheet" href="styles.css?v=20261205-v045">
 </head>
 <body>
   <div class="page-glow page-glow--one" aria-hidden="true"></div>
@@ -158,6 +158,7 @@
             <span class="logo-splash" aria-hidden="true">成就更新！</span>
           </div>
           <h2 class="hero-title" style="font-size: var(--text-xl)">马里奥 · 极速跑酷</h2>
+          <div class="profile-badge-wall" id="profileBadgeWall" hidden aria-label="成就勋章墙"></div>
 
           <div class="home-controls">
             <aside class="home-side home-side--left" aria-label="游戏记录">
@@ -173,6 +174,14 @@
                 <span class="side-card__body">
                   <strong>成就 <b id="achievementCount">0/54</b></strong>
                   <span class="side-card__meter" aria-hidden="true"><i id="achievementMeter"></i></span>
+                </span>
+                <span class="side-card__arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="side-card side-card--shop" id="shopButton" type="button" aria-haspopup="dialog" aria-label="打开商店">
+                <span class="side-card__icon"><svg class="icon"><use href="#i-coin"></use></svg></span>
+                <span class="side-card__body">
+                  <strong>商店 <b id="shopEntryBalance">0</b></strong>
+                  <span class="side-card__hint">外观与荣誉</span>
                 </span>
                 <span class="side-card__arrow" aria-hidden="true">→</span>
               </button>
@@ -307,7 +316,7 @@
         <div class="settings-about">
           <div class="settings-about__row">
             <span>当前版本</span>
-            <strong>v0.4.4</strong>
+            <strong>v0.4.5</strong>
           </div>
           <div class="settings-about__row">
             <span>制作人名单</span>
@@ -414,11 +423,41 @@
       </div>
     </section>
 
+    <section class="screen screen--shop" id="shopScreen" aria-labelledby="shopTitle" aria-hidden="true">
+      <div class="modal shop-card">
+        <button class="round-button board-close" id="shopCloseButton" type="button" aria-label="关闭商店">
+          <span aria-hidden="true">✕</span>
+        </button>
+        <div class="modal-heading modal-heading--center">
+          <span class="micro-label">SHOP</span>
+          <h2 id="shopTitle">商店</h2>
+          <p>用累计金币兑换纯外观与荣誉，不会改变任何数值。</p>
+        </div>
+        <div class="shop-balance" aria-live="polite">
+          <span>可用金币</span>
+          <strong id="shopBalance">0</strong>
+          <small>跑酷收集金币即可增加</small>
+        </div>
+        <div class="shop-tabs" id="shopTabs" role="tablist" aria-label="商店分类">
+          <button class="shop-tab is-active" type="button" data-shop-tab="effects" role="tab" aria-selected="true">外观特效</button>
+          <button class="shop-tab" type="button" data-shop-tab="honors" role="tab" aria-selected="false">称号荣誉</button>
+          <button class="shop-tab" type="button" data-shop-tab="theme" role="tab" aria-selected="false">界面主题</button>
+          <button class="shop-tab" type="button" data-shop-tab="frame" role="tab" aria-selected="false">头像边框</button>
+        </div>
+        <div class="shop-scroll" id="shopBody" role="tabpanel"></div>
+        <div class="modal-footer shop-footer">
+          <span class="board-count" id="shopStatus">纯外观 · 不改变数值</span>
+          <button class="button button--primary shop-done" id="shopDoneButton" type="button">完成</button>
+        </div>
+      </div>
+    </section>
+
     <section class="screen screen--over" id="gameOverScreen" aria-labelledby="overTitle" aria-hidden="true">
       <div class="modal over-card">
         <div class="record-badge" id="recordBadge" hidden>
           <svg class="icon"><use href="#i-star"></use></svg> 新纪录 <svg class="icon"><use href="#i-star"></use></svg>
         </div>
+        <div class="death-art" id="deathArt" aria-hidden="true"></div>
         <div class="modal-heading modal-heading--center">
           <span class="micro-label" id="overKicker">RUN COMPLETE</span>
           <h2 id="overTitle">哎呀，被追上了！</h2>
@@ -622,6 +661,7 @@
       <strong id="achievementToastTitle">成就</strong>
     </div>
 
+    <div class="record-firework-layer" id="recordFireworkLayer" aria-hidden="true"></div>
     <div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
     <input type="file" id="avatarUpload" accept="image/*" hidden>
   </main>

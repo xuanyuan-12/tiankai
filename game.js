@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    SUPER MARIO RUN — game logic
    Everything is drawn by hand on a canvas; no external assets.
    ============================================================ */
@@ -60,7 +60,100 @@
     wechatLinked: 'mario-run-wechat-linked-v1',
     wechatDirty: 'mario-run-wechat-dirty-v1',
     achievementReset: 'mario-run-achievement-reset-v4',
+    playerData: 'mario-run-player-data-v1',
   };
+
+  const DEFAULT_EQUIPPED = Object.freeze({
+    skin: 'skin_default',
+    trail: 'trail_none',
+    stompFx: 'fx_default',
+    coinFx: 'coin_default',
+    weather: 'weather_none',
+    companion: 'companion_none',
+    avatarFrame: 'frame_none',
+    title: 'title_none',
+    rankEffect: 'rank_none',
+    uiTheme: 'ui_default',
+    deathScreen: 'death_default',
+    recordFx: 'record_default',
+    profileBg: 'bg_default',
+  });
+
+  const SHOP_CATEGORY_META = Object.freeze({
+    skin: { label: '角色外观', tab: 'effects' },
+    trail: { label: '拖尾残影', tab: 'effects' },
+    stompFx: { label: '踩怪特效', tab: 'effects' },
+    coinFx: { label: '收集特效', tab: 'effects' },
+    weather: { label: '环境气象', tab: 'effects' },
+    companion: { label: '环绕精灵', tab: 'effects' },
+    title: { label: '专属称号', tab: 'honors' },
+    rankEffect: { label: '排行榜特效', tab: 'honors' },
+    uiTheme: { label: '界面主题', tab: 'theme' },
+    deathScreen: { label: '结算画面', tab: 'theme' },
+    recordFx: { label: '破纪录特效', tab: 'theme' },
+    profileBg: { label: '个人主页', tab: 'theme' },
+    avatarFrame: { label: '头像边框', tab: 'frame' },
+  });
+
+  const SHOP_TABS = Object.freeze([
+    { id: 'effects', label: '外观特效', categories: ['skin', 'trail', 'stompFx', 'coinFx', 'weather', 'companion'] },
+    { id: 'honors', label: '称号荣誉', categories: ['title', 'rankEffect'] },
+    { id: 'theme', label: '界面主题', categories: ['uiTheme', 'deathScreen', 'recordFx', 'profileBg'] },
+    { id: 'frame', label: '头像边框', categories: ['avatarFrame'] },
+  ]);
+
+  const DEFAULT_SHOP_ITEMS = Object.freeze([
+    { id: 'skin_default', category: 'skin', name: '默认跑者', desc: '最初的样子。', price: 0, icon: '🙂', default: true },
+    { id: 'trail_none', category: 'trail', name: '无拖尾', desc: '不留下残影。', price: 0, icon: '·', default: true },
+    { id: 'fx_default', category: 'stompFx', name: '默认碎屑', desc: '经典踩怪火花。', price: 0, icon: '✦', default: true },
+    { id: 'coin_default', category: 'coinFx', name: '经典金币', desc: '蘑菇王国的金币。', price: 0, icon: '●', default: true },
+    { id: 'weather_none', category: 'weather', name: '晴朗无风', desc: '没有额外天气。', price: 0, icon: '☀', default: true },
+    { id: 'companion_none', category: 'companion', name: '独自奔跑', desc: '没有随行精灵。', price: 0, icon: '·', default: true },
+    { id: 'title_none', category: 'title', name: '无称号', desc: '保持低调。', price: 0, icon: '—', default: true },
+    { id: 'rank_none', category: 'rankEffect', name: '普通上榜', desc: '默认排行榜样式。', price: 0, icon: '·', default: true },
+    { id: 'frame_none', category: 'avatarFrame', name: '无边框', desc: '默认头像边框。', price: 0, icon: '○', default: true },
+    { id: 'ui_default', category: 'uiTheme', name: '经典蘑菇', desc: '默认界面主题。', price: 0, icon: '🍄', default: true },
+    { id: 'death_default', category: 'deathScreen', name: '经典结算', desc: '默认结算画面。', price: 0, icon: '★', default: true },
+    { id: 'record_default', category: 'recordFx', name: '经典新纪录', desc: '默认破纪录提示。', price: 0, icon: '★', default: true },
+    { id: 'bg_default', category: 'profileBg', name: '默认主页', desc: '默认个人主页。', price: 0, icon: '🏠', default: true },
+  ]);
+
+  const SHOP_ITEMS = Object.freeze([
+    ...DEFAULT_SHOP_ITEMS,
+    { id: 'skin_shadow', category: 'skin', name: '暗影刺客', desc: '纯黑剪影，眼睛泛着红光。', price: 10000, icon: '🌑' },
+    { id: 'skin_gold', category: 'skin', name: '黄金土豪', desc: '金色角色，移动时洒落金粉。', price: 15000, icon: '🏆' },
+    { id: 'skin_ghost', category: 'skin', name: '幽灵形态', desc: '半透明幽蓝，边缘轻轻波动。', price: 12000, icon: '👻' },
+    { id: 'skin_pixel', category: 'skin', name: '像素复古', desc: '8-bit 像素块风格。', price: 10000, icon: '🟩' },
+    { id: 'trail_neon', category: 'trail', name: '霓虹光轨', desc: '赛博朋克青色与品红发光线条。', price: 8000, icon: '🟦' },
+    { id: 'trail_fire', category: 'trail', name: '烈焰风火轮', desc: '橙红残影，跳跃留下火圈。', price: 10000, icon: '🔥' },
+    { id: 'trail_star', category: 'trail', name: '星空轨迹', desc: '闪烁的星星与星云。', price: 12000, icon: '✨' },
+    { id: 'trail_leaf', category: 'trail', name: '落叶缤纷', desc: '飘落的秋叶拖尾。', price: 8000, icon: '🍂' },
+    { id: 'fx_sakura', category: 'stompFx', name: '樱花散落', desc: '踩死怪物时炸出粉色花瓣。', price: 12000, icon: '🌸' },
+    { id: 'fx_jelly', category: 'stompFx', name: '果冻爆裂', desc: '怪物碎成彩色果冻方块。', price: 8000, icon: '🍬' },
+    { id: 'fx_pixel', category: 'stompFx', name: '像素碎块', desc: '怪物碎成 8-bit 方块。', price: 10000, icon: '🟪' },
+    { id: 'coin_diamond', category: 'coinFx', name: '钻石金币', desc: '蓝色菱形金币，收集时爆出十字光。', price: 20000, icon: '💎' },
+    { id: 'coin_donut', category: 'coinFx', name: '甜甜圈金币', desc: '粉色糖霜甜甜圈。', price: 15000, icon: '🍩' },
+    { id: 'weather_snow', category: 'weather', name: '专属气象 · 雪', desc: '屏幕飘落雪花，不参与判定。', price: 20000, icon: '❄' },
+    { id: 'weather_rain', category: 'weather', name: '专属气象 · 雨', desc: '屏幕划过雨滴线条。', price: 20000, icon: '🌧' },
+    { id: 'comp_firefly', category: 'companion', name: '环绕精灵 · 萤火虫', desc: '一只发光萤火虫跟随角色。', price: 15000, icon: '🟡' },
+    { id: 'comp_ghost', category: 'companion', name: '环绕精灵 · 小幽灵', desc: '一只半透明小幽灵跟随角色。', price: 15000, icon: '👻' },
+    { id: 'title_speed', category: 'title', name: '极速传说', desc: '名字前展示 [极速传说]。', price: 30000, icon: '⚡' },
+    { id: 'title_runner', category: 'title', name: '万米肝帝', desc: '名字前展示 [万米肝帝]。', price: 15000, icon: '🏃' },
+    { id: 'title_slip', category: 'title', name: '手残党', desc: '名字前展示 [手残党]。', price: 5000, icon: '🩹' },
+    { id: 'rank_glow', category: 'rankEffect', name: '霸屏高亮', desc: '排行榜自己的整行淡金发光。', price: 30000, icon: '💛' },
+    { id: 'rank_rainbow', category: 'rankEffect', name: '彩虹名字', desc: '排行榜名字显示彩虹渐变。', price: 20000, icon: '🌈' },
+    { id: 'frame_crown', category: 'avatarFrame', name: '王冠流光', desc: '金冠头像边框，带流光动画。', price: 30000, icon: '👑' },
+    { id: 'frame_lightning', category: 'avatarFrame', name: '闪电边框', desc: '蓝色闪电跳动的头像边框。', price: 20000, icon: '⚡' },
+    { id: 'ui_black', category: 'uiTheme', name: '极简黑白', desc: '主菜单与 UI 变黑白灰，去除圆角。', price: 10000, icon: '◐' },
+    { id: 'ui_retro', category: 'uiTheme', name: '复古掌机', desc: '浅绿 GameBoy 像素风。', price: 15000, icon: '🎮' },
+    { id: 'ui_cyber', category: 'uiTheme', name: '赛博全息', desc: '半透明蓝色发光框与扫描线。', price: 20000, icon: '🔷' },
+    { id: 'death_tomb', category: 'deathScreen', name: '专属败北图', desc: '结算画面变成墓碑与摔碎手柄。', price: 12000, icon: '🪦' },
+    { id: 'record_firework', category: 'recordFx', name: '破纪录烟花', desc: '破纪录时全屏撒花并放烟花。', price: 15000, icon: '🎆' },
+    { id: 'profile_badge', category: 'profileBg', name: '成就勋章墙', desc: '主页展示 3 个最稀有成就。', price: 30000, icon: '🎖' },
+  ]);
+
+  const SHOP_ITEM_MAP = new Map(SHOP_ITEMS.map((item) => [item.id, item]));
+  const DEFAULT_OWNED_ITEMS = DEFAULT_SHOP_ITEMS.map((item) => item.id);
 
   const ONLINE = Object.freeze({
     url: 'https://jwhfpixplrltncxeoydb.supabase.co',
@@ -2192,6 +2285,18 @@
     combo: document.getElementById('comboBadge'),
     comboValue: document.getElementById('comboValue'),
     startScreen: document.getElementById('startScreen'),
+    shopButton: document.getElementById('shopButton'),
+    shopEntryBalance: document.getElementById('shopEntryBalance'),
+    shopScreen: document.getElementById('shopScreen'),
+    shopCloseButton: document.getElementById('shopCloseButton'),
+    shopTabs: document.getElementById('shopTabs'),
+    shopBody: document.getElementById('shopBody'),
+    shopBalance: document.getElementById('shopBalance'),
+    shopStatus: document.getElementById('shopStatus'),
+    shopDoneButton: document.getElementById('shopDoneButton'),
+    profileBadgeWall: document.getElementById('profileBadgeWall'),
+    deathArt: document.getElementById('deathArt'),
+    recordFireworkLayer: document.getElementById('recordFireworkLayer'),
     helpScreen: document.getElementById('helpScreen'),
     helpButton: document.getElementById('helpButton'),
     helpCloseButton: document.getElementById('helpCloseButton'),
@@ -2505,6 +2610,147 @@
     writeStore(STORAGE.stats, JSON.stringify(state.stats));
   }
 
+  function emptyPlayerData() {
+    return {
+      totalCoins: 0,
+      ownedItems: [...DEFAULT_OWNED_ITEMS],
+      equipped: { ...DEFAULT_EQUIPPED },
+      stored: false,
+    };
+  }
+
+  function loadPlayerData() {
+    const data = emptyPlayerData();
+    const raw = readStore(STORAGE.playerData, null);
+    if (!raw) return data;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && Number.isFinite(Number(parsed.totalCoins))) {
+        data.totalCoins = Math.max(0, Math.floor(Number(parsed.totalCoins)));
+      }
+      if (parsed && Array.isArray(parsed.ownedItems)) {
+        const owned = new Set(DEFAULT_OWNED_ITEMS);
+        for (const id of parsed.ownedItems) {
+          if (SHOP_ITEM_MAP.has(id)) owned.add(id);
+        }
+        data.ownedItems = [...owned];
+      }
+      if (parsed && parsed.equipped && typeof parsed.equipped === 'object') {
+        for (const category of Object.keys(DEFAULT_EQUIPPED)) {
+          const id = parsed.equipped[category];
+          const item = SHOP_ITEM_MAP.get(id);
+          if (item && item.category === category && data.ownedItems.includes(id)) {
+            data.equipped[category] = id;
+          }
+        }
+      }
+      data.stored = true;
+    } catch (error) {
+      // keep defaults
+    }
+    return data;
+  }
+
+  function initializePlayerData() {
+    if (!state.playerData) state.playerData = emptyPlayerData();
+    if (!state.playerData.stored) {
+      state.playerData.totalCoins = Math.max(0, Math.floor(Number(state.stats.totalCoins) || 0));
+      state.playerData.stored = true;
+      state.playerDataDirty = true;
+    }
+    state.playerData.ownedItems = [...new Set([...DEFAULT_OWNED_ITEMS, ...state.playerData.ownedItems])]
+      .filter((id) => SHOP_ITEM_MAP.has(id));
+    for (const category of Object.keys(DEFAULT_EQUIPPED)) {
+      const id = state.playerData.equipped[category];
+      const item = SHOP_ITEM_MAP.get(id);
+      if (!item || item.category !== category || !state.playerData.ownedItems.includes(id)) {
+        state.playerData.equipped[category] = DEFAULT_EQUIPPED[category];
+      }
+    }
+    flushPlayerData();
+    applyPlayerCosmetics();
+  }
+
+  function savePlayerData() {
+    if (!state.playerData) return;
+    writeStore(STORAGE.playerData, JSON.stringify({
+      totalCoins: Math.max(0, Math.floor(Number(state.playerData.totalCoins) || 0)),
+      ownedItems: state.playerData.ownedItems,
+      equipped: state.playerData.equipped,
+    }));
+    state.playerDataDirty = false;
+  }
+
+  function flushPlayerData() {
+    if (state.playerDataDirty) savePlayerData();
+  }
+
+  function grantPlayerCoins(amount) {
+    const value = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!state.playerData || value <= 0) return;
+    state.playerData.totalCoins += value;
+    state.playerDataDirty = true;
+    const balanceText = formatNumber(state.playerData.totalCoins);
+    if (dom.shopEntryBalance) dom.shopEntryBalance.textContent = balanceText;
+    if (dom.shopBalance) dom.shopBalance.textContent = balanceText;
+    if (value >= 5 || (state.playerData.totalCoins % 25 === 0)) flushPlayerData();
+  }
+
+  function itemOwned(id) {
+    return Boolean(state.playerData && state.playerData.ownedItems.includes(id));
+  }
+
+  function itemEquipped(category, id) {
+    return Boolean(state.playerData && state.playerData.equipped[category] === id);
+  }
+
+  function equippedItem(category) {
+    const id = state.playerData && state.playerData.equipped[category];
+    return SHOP_ITEM_MAP.get(id) || SHOP_ITEM_MAP.get(DEFAULT_EQUIPPED[category]);
+  }
+
+  function buyItem(id, price) {
+    const item = SHOP_ITEM_MAP.get(id);
+    if (!item || item.default || itemOwned(id)) return false;
+    const cost = Math.max(0, Math.floor(Number(price != null ? price : item.price) || 0));
+    if (state.playerData.totalCoins < cost) {
+      showToast('金币不够，再去跑几局吧');
+      return false;
+    }
+    state.playerData.totalCoins -= cost;
+    state.playerData.ownedItems.push(id);
+    savePlayerData();
+    audio.sfx('click');
+    showToast(`已购买 <strong>${escapeHtml(item.name)}</strong>`);
+    renderShop();
+    applyPlayerCosmetics();
+    return true;
+  }
+
+  function equipItem(category, id) {
+    const item = SHOP_ITEM_MAP.get(id);
+    if (!item || item.category !== category || !itemOwned(id)) return false;
+    state.playerData.equipped[category] = id;
+    savePlayerData();
+    audio.sfx('click');
+    applyPlayerCosmetics();
+    renderShop();
+    if (state.boardOpen) renderBoard();
+    return true;
+  }
+
+  function playerTitleLabel() {
+    const title = equippedItem('title');
+    return title && title.id !== 'title_none' ? `[${title.name}]` : '';
+  }
+
+  function playerDisplayName(name) {
+    const value = String(name || '').trim();
+    const title = playerTitleLabel();
+    if (!title) return value;
+    return value ? `${title} ${value}` : title;
+  }
+
   const NICKNAME_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
   const NICKNAME_CHANGE_LIMIT = 2;
 
@@ -2555,6 +2801,11 @@
     bests: loadBests(),
     achievements: loadAchievements(),
     stats: loadStats(),
+    playerData: loadPlayerData(),
+    playerDataDirty: false,
+    shopOpen: false,
+    shopTab: 'effects',
+    shopReturn: 'start',
     wechatToken: readStore(STORAGE.wechatSession, ''),
     wechatAccount: null,
     wechatLinked: readStore(STORAGE.wechatLinked, ''),
@@ -3019,7 +3270,7 @@
     rng: Math.random,
     runPhase: 0,
     dustTimer: 0,
-    blockCoins: [],
+
   });
 
   function resetRun() {
@@ -3319,6 +3570,7 @@
       pause: dom.pauseScreen,
       over: dom.gameOverScreen,
       board: dom.boardScreen,
+      shop: dom.shopScreen,
       achievements: dom.achievementScreen,
       achievementBoard: dom.achievementBoardScreen,
       nickname: dom.nicknameScreen,
@@ -3485,6 +3737,183 @@
     if (document.activeElement && document.activeElement !== document.body) {
       document.activeElement.blur();
     }
+  }
+
+  /* ==========================================================
+     Cosmetic shop
+     ========================================================== */
+
+  function shopTabItems(tab) {
+    const categories = SHOP_TABS.find((entry) => entry.id === tab)?.categories || [];
+    return categories.map((category) => ({
+      category,
+      label: SHOP_CATEGORY_META[category].label,
+      items: SHOP_ITEMS.filter((item) => item.category === category && !item.default),
+    })).filter((group) => group.items.length);
+  }
+
+  function shopButtonMarkup(item) {
+    const owned = itemOwned(item.id);
+    const equipped = itemEquipped(item.category, item.id);
+    const affordable = state.playerData.totalCoins >= item.price;
+    if (equipped) {
+      return `<button class="shop-item__button is-equipped" type="button" disabled>已装备</button>`;
+    }
+    if (owned) {
+      return `<button class="shop-item__button is-owned" type="button" data-shop-equip="${item.id}">装备</button>`;
+    }
+    return `<button class="shop-item__button${affordable ? '' : ' is-poor'}" type="button" data-shop-buy="${item.id}" ${affordable ? '' : 'disabled'}>${affordable ? `购买 · ${formatNumber(item.price)}` : '金币不足'}</button>`;
+  }
+
+  function renderShop() {
+    if (!dom.shopBody) return;
+    const tab = SHOP_TABS.some((entry) => entry.id === state.shopTab) ? state.shopTab : 'effects';
+    state.shopTab = tab;
+    dom.shopTabs.querySelectorAll('[data-shop-tab]').forEach((button) => {
+      const active = button.dataset.shopTab === tab;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    const balance = Math.max(0, Math.floor(state.playerData.totalCoins || 0));
+    dom.shopBalance.textContent = formatNumber(balance);
+    if (dom.shopEntryBalance) dom.shopEntryBalance.textContent = formatNumber(balance);
+    dom.shopStatus.textContent = `纯外观 · 不改变数值 · 当前 ${formatNumber(balance)} 金币`;
+    const fragment = document.createDocumentFragment();
+    for (const group of shopTabItems(tab)) {
+      const section = document.createElement('section');
+      section.className = 'shop-group';
+      const heading = document.createElement('h3');
+      heading.className = 'shop-group__title';
+      heading.textContent = group.label;
+      section.appendChild(heading);
+      const track = document.createElement('div');
+      track.className = 'shop-track';
+      for (const item of group.items) {
+        const card = document.createElement('article');
+        card.className = 'shop-item';
+        if (itemEquipped(item.category, item.id)) card.classList.add('is-equipped');
+        card.innerHTML = `
+          <span class="shop-item__icon" aria-hidden="true">${item.icon}</span>
+          <div class="shop-item__body">
+            <strong>${escapeHtml(item.name)}</strong>
+            <p>${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="shop-item__footer">
+            <span class="shop-item__price">${formatNumber(item.price)} <small>金币</small></span>
+            ${shopButtonMarkup(item)}
+          </div>`;
+        track.appendChild(card);
+      }
+      section.appendChild(track);
+      fragment.appendChild(section);
+    }
+    dom.shopBody.replaceChildren(fragment);
+  }
+
+  function openShop() {
+    if (state.mode === 'playing') pauseRun();
+    state.shopReturn = state.mode === 'paused' ? 'pause' : state.mode === 'gameover' ? 'over' : 'start';
+    state.shopOpen = true;
+    flushPlayerData();
+    audio.unlock();
+    audio.sfx('click');
+    renderShop();
+    dom.shopBody.scrollTop = 0;
+    showScreen('shop');
+    window.setTimeout(() => dom.shopCloseButton.focus({ preventScroll: true }), 80);
+  }
+
+  function closeShop() {
+    if (!state.shopOpen) return;
+    state.shopOpen = false;
+    audio.sfx('click');
+    flushPlayerData();
+    showScreen(state.shopReturn === 'pause' ? 'pause' : state.shopReturn === 'over' ? 'over' : 'start');
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  }
+
+  function applyAvatarFrameClasses() {
+    const frame = state.playerData.equipped.avatarFrame;
+    const classes = ['shop-frame-crown', 'shop-frame-lightning'];
+    document.querySelectorAll('.avatar-preview, .hud-avatar, .result-avatar').forEach((node) => {
+      classes.forEach((name) => node.classList.remove(name));
+      if (frame === 'frame_crown') node.classList.add('shop-frame-crown');
+      if (frame === 'frame_lightning') node.classList.add('shop-frame-lightning');
+    });
+  }
+
+  function applyPlayerCosmetics() {
+    if (!state.playerData) return;
+    const equipped = state.playerData.equipped;
+    const body = document.body;
+    ['shop-ui-black', 'shop-ui-retro', 'shop-ui-cyber'].forEach((name) => body.classList.remove(name));
+    if (equipped.uiTheme === 'ui_black') body.classList.add('shop-ui-black');
+    if (equipped.uiTheme === 'ui_retro') body.classList.add('shop-ui-retro');
+    if (equipped.uiTheme === 'ui_cyber') body.classList.add('shop-ui-cyber');
+    applyAvatarFrameClasses();
+    if (dom.shopEntryBalance) dom.shopEntryBalance.textContent = formatNumber(Math.max(0, Math.floor(state.playerData.totalCoins || 0)));
+    if (dom.shopBalance) dom.shopBalance.textContent = formatNumber(Math.max(0, Math.floor(state.playerData.totalCoins || 0)));
+    if (dom.deathArt) {
+      const tomb = equipped.deathScreen === 'death_tomb';
+      dom.deathArt.className = `death-art${tomb ? ' is-tomb' : ''}`;
+      dom.deathArt.innerHTML = tomb
+        ? '<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M26 92V44c0-20 15-34 34-34s34 14 34 34v48H26Z" fill="#53616b" stroke="#202c35" stroke-width="4"/><path d="M48 35h24M60 24v27" stroke="#e7edf1" stroke-width="6" stroke-linecap="round"/><path d="M18 92h84" stroke="#202c35" stroke-width="5" stroke-linecap="round"/><path d="m84 47 18-15m0 0 4 9m-4-9-9 3" stroke="#f2bf49" stroke-width="3" stroke-linecap="round"/></svg>'
+        : '';
+    }
+    renderProfileBadge();
+    updateNicknameUI();
+    if (dom.shopOpen || state.shopOpen) renderShop();
+  }
+
+  function renderProfileBadge() {
+    if (!dom.profileBadgeWall) return;
+    const equipped = state.playerData.equipped.profileBg === 'profile_badge';
+    dom.profileBadgeWall.hidden = !equipped;
+    if (!equipped) {
+      dom.profileBadgeWall.replaceChildren();
+      return;
+    }
+    const rare = ['completionist', 'b4900', 'localTop10', 's100k', 'm100k', 'c10', 'noStomp1000m', 'flyerOnly5', 'bothStomps10', 'airChain3'];
+    const unlocked = rare.filter((id) => state.achievements[id]);
+    if (unlocked.length < 3) {
+      for (const milestone of MILESTONES.slice().reverse()) {
+        if (state.achievements[milestone.id] && !unlocked.includes(milestone.id)) unlocked.push(milestone.id);
+        if (unlocked.length >= 3) break;
+      }
+    }
+    const fragment = document.createDocumentFragment();
+    for (const id of unlocked.slice(0, 3)) {
+      const milestone = MILESTONES.find((item) => item.id === id);
+      if (!milestone) continue;
+      const node = document.createElement('span');
+      node.className = 'profile-badge-item';
+      node.title = milestone.title;
+      node.innerHTML = `<span aria-hidden="true">✦</span><b>${escapeHtml(milestone.title)}</b>`;
+      fragment.appendChild(node);
+    }
+    dom.profileBadgeWall.replaceChildren(fragment);
+  }
+
+  function triggerRecordFireworks() {
+    if (!dom.recordFireworkLayer) return;
+    if (state.reduceMotion) return;
+    const colors = ['#ffd23f', '#ef4245', '#7fe3ff', '#ff8fb8', '#fff9e9'];
+    dom.recordFireworkLayer.replaceChildren();
+    for (let i = 0; i < 18; i++) {
+      const spark = document.createElement('i');
+      spark.className = 'record-firework-spark';
+      spark.style.setProperty('--x', `${8 + Math.random() * 84}%`);
+      spark.style.setProperty('--y', `${14 + Math.random() * 56}%`);
+      spark.style.setProperty('--d', `${.7 + Math.random() * .7}s`);
+      spark.style.setProperty('--delay', `${Math.random() * .45}s`);
+      spark.style.setProperty('--c', colors[i % colors.length]);
+      dom.recordFireworkLayer.appendChild(spark);
+    }
+    dom.recordFireworkLayer.classList.add('is-active');
+    window.setTimeout(() => {
+      dom.recordFireworkLayer.classList.remove('is-active');
+      dom.recordFireworkLayer.replaceChildren();
+    }, 1800);
   }
 
   /* ==========================================================
@@ -3922,9 +4351,10 @@
   }
 
   function updateNicknameUI() {
-    dom.nicknameText.textContent = state.nickname || '未设置';
+    const label = playerDisplayName(state.nickname || '');
+    dom.nicknameText.textContent = label || '未设置';
     dom.nicknameButton.classList.toggle('is-set', Boolean(state.nickname));
-    dom.nicknameButton.setAttribute('aria-label', state.nickname ? `修改昵称：${state.nickname}` : '设置昵称');
+    dom.nicknameButton.setAttribute('aria-label', state.nickname ? `修改昵称：${label}` : '设置昵称');
   }
 
   function updateNicknameWarning() {
@@ -4261,6 +4691,7 @@
     const qualified = run.distance >= MIN_LEADERBOARD_DISTANCE;
     run.finishedAt = Date.now();
     recordStats(run);
+    flushPlayerData();
     const isRecord = qualified && score > (state.bests[rules.key] || 0);
     if (isRecord) {
       state.bests[rules.key] = score;
@@ -4310,6 +4741,7 @@
     if (qualified && isRecord && score > 0) {
       audio.sfx('record');
       spawnConfetti();
+      if (itemEquipped('recordFx', 'record_firework')) triggerRecordFireworks();
     }
     window.setTimeout(() => {
       dom.retryButton.focus({ preventScroll: true });
@@ -4345,6 +4777,7 @@
       v: 2,
       id: makeUuid(),
       nickname: state.nickname || '匿名',
+      title: playerTitleLabel(),
       score: Math.max(0, Math.floor(score)),
       coins: Math.max(0, Math.floor(run.coins)),
       distance: Math.max(0, Math.floor(run.distance)),
@@ -4410,11 +4843,18 @@
     const row = document.createElement('div');
     row.className = 'board-row';
     row.setAttribute('role', 'listitem');
+    const selfRow = Boolean(state.nickname) && String(entry.nickname || '') === String(state.nickname);
     if (entry.id === state.lastRunId) row.classList.add('is-current');
+    if (selfRow) row.classList.add('is-self');
 
     const rankCell = document.createElement('span');
     rankCell.className = 'board-rank';
     if (rank <= 3) rankCell.classList.add(`board-rank--${rank}`);
+    if (selfRow) {
+      const rankFx = state.playerData.equipped.rankEffect;
+      if (rankFx === 'rank_glow') rankCell.classList.add('board-rank--glow');
+      if (rankFx === 'rank_rainbow') rankCell.classList.add('board-rank--rainbow');
+    }
     rankCell.textContent = String(rank);
 
     const playerCell = document.createElement('span');
@@ -4422,6 +4862,12 @@
     const playerNickname = document.createElement('strong');
     playerNickname.textContent = String(entry.nickname || '匿名').trim() || '匿名';
     playerCell.appendChild(playerNickname);
+    if (entry.title) {
+      const playerTitle = document.createElement('em');
+      playerTitle.className = 'board-title';
+      playerTitle.textContent = entry.title;
+      playerCell.appendChild(playerTitle);
+    }
 
     const modeCell = document.createElement('span');
     modeCell.className = 'board-mode-cell';
@@ -5436,6 +5882,7 @@
     state.achievementQueue.push(milestone);
     saveAchievements();
     updateAchievementBadge();
+    renderProfileBadge();
     if (state.achievementOpen) renderAchievements();
     showNextAchievement();
     scheduleCloudSync();
@@ -5648,6 +6095,7 @@
         } else {
           gained = 120 * multiplier;
           run.coins++;
+          grantPlayerCoins(1);
         }
         run.scoreFloat += gained;
         if (gained >= (run.maxBlockScore || 0)) {
@@ -5798,6 +6246,7 @@
   function collectCoin(run, coin) {
     coin.collected = true;
     run.coins++;
+    grantPlayerCoins(1);
     run.scoreFloat += 100;
     audio.sfx('coin');
     spawnSparkle(run, coin.x, coin.y);
@@ -5819,6 +6268,7 @@
   }
 
   function processJumpInput(run) {
+    if (state.shopOpen) return;
     const p = run.player;
     const jumpScale = Math.sqrt((run.rules && run.rules.jumpHeightScale) || 1);
 
@@ -6120,8 +6570,19 @@
         run.airStompChain = (run.airStompChain || 0) + 1;
         updateComboBadge();
         audio.sfx('stomp');
-        spawnBurst(run, enemy.x, enemy.y + 17, enemy.flying ? '#9fd8ff' : '#c77a45', 14, 210);
-        spawnSparkle(run, enemy.x, enemy.y + 16, '#ffe9a8');
+        const stompFx = state.playerData.equipped.stompFx;
+        const fxColor = stompFx === 'fx_sakura'
+          ? '#ff9ec7'
+          : stompFx === 'fx_jelly'
+            ? '#8ef0bb'
+            : stompFx === 'fx_pixel'
+              ? '#b59cff'
+              : (enemy.flying ? '#9fd8ff' : '#c77a45');
+        spawnBurst(run, enemy.x, enemy.y + 17, fxColor, stompFx === 'fx_sakura' || stompFx === 'fx_jelly' ? 18 : 14, 210);
+        if (stompFx === 'fx_sakura') spawnBurst(run, enemy.x, enemy.y + 15, '#ffe1ee', 6, 130);
+        if (stompFx === 'fx_jelly') spawnBurst(run, enemy.x, enemy.y + 17, '#d6ffe9', 6, 150);
+        if (stompFx === 'fx_pixel') spawnBurst(run, enemy.x, enemy.y + 14, '#7de7ff', 5, 120);
+        spawnSparkle(run, enemy.x, enemy.y + 16, stompFx === 'fx_sakura' ? '#ffd8ea' : '#ffe9a8');
         popup(run, enemy.x, enemy.y - 10, `+${formatNumber(points)}`, '#fff3a8');
         run.shake = Math.max(run.shake, 5);
         run.hitStopUntil = performance.now() + STOMP_HIT_STOP_MS;
@@ -6950,6 +7411,18 @@
     }
     p.squashX = squashX;
     p.squashY = squashY;
+    const skin = state.playerData.equipped.skin;
+    ctx.save();
+    if (skin === 'skin_shadow') {
+      ctx.filter = 'brightness(.32) saturate(.35) contrast(1.15)';
+    } else if (skin === 'skin_gold') {
+      ctx.filter = 'sepia(.9) saturate(2.1) brightness(1.18)';
+    } else if (skin === 'skin_ghost') {
+      ctx.globalAlpha = .62;
+      ctx.filter = 'hue-rotate(150deg) saturate(1.35) brightness(1.08)';
+    } else if (skin === 'skin_pixel') {
+      ctx.filter = 'contrast(1.35) saturate(1.6)';
+    }
     drawRunner(ctx, selectedAvatar(), sx, feet, {
       grounded: p.onGround,
       vy: p.vy,
@@ -6964,9 +7437,19 @@
       squashY,
       artScale: 1.1,
     });
+    ctx.restore();
+    if (skin === 'skin_ghost' && !run.dead) {
+      ctx.save();
+      ctx.globalAlpha = .16 + Math.sin(run.time * 5) * .05;
+      ctx.fillStyle = '#9fe8ff';
+      ctx.beginPath();
+      ctx.ellipse(sx, p.y + p.h / 2, 34, 47, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.globalAlpha = 1;
 
-    const nickname = (state.nickname || '').trim();
+    const nickname = playerDisplayName(state.nickname || '').trim();
     if (nickname && !run.dead) {
       ctx.save();
       ctx.font = '800 14px "Microsoft YaHei UI", "Microsoft YaHei", sans-serif';
@@ -6993,9 +7476,21 @@
   }
 
   function drawTrails(run) {
+    const trail = state.playerData.equipped.trail;
+    const trailFilter = trail === 'trail_neon'
+      ? 'hue-rotate(165deg) saturate(2.2) brightness(1.25)'
+      : trail === 'trail_fire'
+        ? 'sepia(1) saturate(2.4) brightness(1.12)'
+        : trail === 'trail_star'
+          ? 'brightness(1.25) saturate(1.35)'
+          : trail === 'trail_leaf'
+            ? 'hue-rotate(55deg) saturate(1.5) brightness(.95)'
+            : '';
     for (const slot of run.fx) {
       if (!slot.active || slot.kind !== 'trail') continue;
       const alpha = clamp(slot.life / slot.maxLife, 0, 1) * (slot.alpha || .3);
+      ctx.save();
+      if (trailFilter) ctx.filter = trailFilter;
       drawRunner(ctx, selectedAvatar(), slot.x - run.cameraX, slot.y, {
         grounded: slot.grounded,
         vy: slot.vy,
@@ -7006,6 +7501,7 @@
         squashY: slot.squashY,
         artScale: 1.1,
       });
+      ctx.restore();
     }
   }
 
@@ -7950,6 +8446,67 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(width * scale, scale);
+    const coinFx = state.playerData.equipped.coinFx;
+    if (coinFx === 'coin_diamond') {
+      ctx.globalAlpha = .22;
+      ctx.fillStyle = '#bff5ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      const grad = ctx.createLinearGradient(-10, -12, 10, 12);
+      grad.addColorStop(0, '#f5ffff');
+      grad.addColorStop(.48, '#8fe5ff');
+      grad.addColorStop(1, '#4d9ee8');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#2f6d9b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.lineTo(12, 0);
+      ctx.lineTo(0, 13);
+      ctx.lineTo(-12, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(0, 7);
+      ctx.moveTo(-7, -2);
+      ctx.lineTo(7, -2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (coinFx === 'coin_donut') {
+      ctx.globalAlpha = .22;
+      ctx.fillStyle = '#ffc1db';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 7.5;
+      ctx.strokeStyle = '#d99245';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.6, 0, TAU);
+      ctx.stroke();
+      ctx.lineWidth = 5.2;
+      ctx.strokeStyle = '#ff8fbd';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8.6, 0, TAU);
+      ctx.stroke();
+      const sprinkles = [['#fff3b0', -3, -5], ['#7de7ff', 3, -4], ['#c6a1ff', 4, 3], ['#fff9e8', -4, 3], ['#ffd23f', 0, 5]];
+      for (const [color, dx, dy] of sprinkles) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.3, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
     // glow
     ctx.globalAlpha = .23;
     ctx.fillStyle = '#ffe66f';
@@ -8278,6 +8835,18 @@
     }
     p.squashX = squashX;
     p.squashY = squashY;
+    const skin = state.playerData.equipped.skin;
+    ctx.save();
+    if (skin === 'skin_shadow') {
+      ctx.filter = 'brightness(.32) saturate(.35) contrast(1.15)';
+    } else if (skin === 'skin_gold') {
+      ctx.filter = 'sepia(.9) saturate(2.1) brightness(1.18)';
+    } else if (skin === 'skin_ghost') {
+      ctx.globalAlpha = .62;
+      ctx.filter = 'hue-rotate(150deg) saturate(1.35) brightness(1.08)';
+    } else if (skin === 'skin_pixel') {
+      ctx.filter = 'contrast(1.35) saturate(1.6)';
+    }
     drawRunner(ctx, selectedAvatar(), sx, feet, {
       grounded: p.onGround,
       vy: p.vy,
@@ -8292,9 +8861,19 @@
       squashY,
       artScale: 1.1,
     });
+    ctx.restore();
+    if (skin === 'skin_ghost' && !run.dead) {
+      ctx.save();
+      ctx.globalAlpha = .16 + Math.sin(run.time * 5) * .05;
+      ctx.fillStyle = '#9fe8ff';
+      ctx.beginPath();
+      ctx.ellipse(sx, p.y + p.h / 2, 34, 47, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.globalAlpha = 1;
 
-    const nickname = (state.nickname || '').trim();
+    const nickname = playerDisplayName(state.nickname || '').trim();
     if (nickname && !run.dead) {
       ctx.save();
       ctx.font = '800 14px "Microsoft YaHei UI", "Microsoft YaHei", sans-serif';
@@ -8321,9 +8900,21 @@
   }
 
   function drawTrails(run) {
+    const trail = state.playerData.equipped.trail;
+    const trailFilter = trail === 'trail_neon'
+      ? 'hue-rotate(165deg) saturate(2.2) brightness(1.25)'
+      : trail === 'trail_fire'
+        ? 'sepia(1) saturate(2.4) brightness(1.12)'
+        : trail === 'trail_star'
+          ? 'brightness(1.25) saturate(1.35)'
+          : trail === 'trail_leaf'
+            ? 'hue-rotate(55deg) saturate(1.5) brightness(.95)'
+            : '';
     for (const slot of run.fx) {
       if (!slot.active || slot.kind !== 'trail') continue;
       const alpha = clamp(slot.life / slot.maxLife, 0, 1) * (slot.alpha || .3);
+      ctx.save();
+      if (trailFilter) ctx.filter = trailFilter;
       drawRunner(ctx, selectedAvatar(), slot.x - run.cameraX, slot.y, {
         grounded: slot.grounded,
         vy: slot.vy,
@@ -8334,6 +8925,7 @@
         squashY: slot.squashY,
         artScale: 1.1,
       });
+      ctx.restore();
     }
   }
 
@@ -8478,6 +9070,80 @@
     drawBackground(state.menuCamera, time);
   }
 
+  function drawCompanion(run) {
+    const companion = state.playerData.equipped.companion;
+    if (companion === 'companion_none' || companion === 'comp_none' || run.dead) return;
+    const p = run.player;
+    const sx = p.x - run.cameraX + p.w / 2;
+    const bob = Math.sin(run.time * 4.4) * 5;
+    const orbit = Math.sin(run.time * 2.2) * 13;
+    const x = sx + orbit;
+    const y = p.y + 8 + bob;
+    ctx.save();
+    if (companion === 'comp_firefly') {
+      ctx.globalAlpha = .22 + Math.sin(run.time * 7) * .08;
+      ctx.fillStyle = '#f7ef8a';
+      ctx.beginPath();
+      ctx.arc(x, y, 13, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = .9;
+      ctx.fillStyle = '#fff7a8';
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,210,.55)';
+      ctx.beginPath();
+      ctx.ellipse(x - 5, y - 2, 3.5, 1.6, -.5, 0, TAU);
+      ctx.ellipse(x + 5, y - 2, 3.5, 1.6, .5, 0, TAU);
+      ctx.fill();
+    } else if (companion === 'comp_ghost') {
+      ctx.globalAlpha = .52;
+      ctx.fillStyle = '#cfe7ff';
+      ctx.beginPath();
+      ctx.arc(x, y - 2, 7, Math.PI, 0);
+      ctx.quadraticCurveTo(x + 8, y + 9, x + 3, y + 8);
+      ctx.lineTo(x, y + 5);
+      ctx.lineTo(x - 3, y + 8);
+      ctx.quadraticCurveTo(x - 8, y + 9, x - 7, y - 2);
+      ctx.fill();
+      ctx.fillStyle = '#2b4a63';
+      ctx.beginPath();
+      ctx.arc(x - 2.4, y - 2, 1.1, 0, TAU);
+      ctx.arc(x + 2.4, y - 2, 1.1, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawWeather(run) {
+    const weather = state.playerData.equipped.weather;
+    if (weather === 'weather_none') return;
+    ctx.save();
+    if (weather === 'weather_snow') {
+      ctx.fillStyle = 'rgba(239, 250, 255, .78)';
+      for (let i = 0; i < 34; i++) {
+        const x = ((i * 97 + run.time * 20) % (DESIGN_W + 80)) - 40;
+        const y = (i * 61 + run.time * (22 + (i % 5) * 4)) % (DESIGN_H - 40);
+        const r = .9 + (i % 4) * .55;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+      }
+    } else if (weather === 'weather_rain') {
+      ctx.strokeStyle = 'rgba(174, 221, 255, .48)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 42; i++) {
+        const x = ((i * 83 + run.time * 160) % (DESIGN_W + 120)) - 60;
+        const y = (i * 47 + run.time * 320) % (DESIGN_H + 80);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 4, y + 13);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawGameScene(time) {
     const run = state.run;
     if (!run) return;
@@ -8528,8 +9194,10 @@
     drawParticles(run, 'particles');
     drawTrails(run);
     if (!run.dead || run.deathTimer < 1.4) drawPlayer(run);
+    drawCompanion(run);
     drawParticles(run, 'popups');
     ctx.restore();
+    drawWeather(run);
     if (run.invincible > 1.8 && !run.dead) {
       // small transient white edge cue on rescue
       ctx.save();
@@ -8569,6 +9237,7 @@
     }
     drawParticles(run, 'particles');
     if (!pitDeath && run.deathTimer < 1.5) drawPlayer(run);
+    drawWeather(run);
     drawParticles(run, 'popups');
   }
 
@@ -8591,7 +9260,7 @@
      ========================================================== */
 
   function queueJump() {
-    if (state.mode !== 'playing' || !state.run) return;
+    if (state.mode !== 'playing' || !state.run || state.shopOpen) return;
     const p = state.run.player;
     if (!p.jumpHeld) {
       p.jumpBuffer = Math.max(p.jumpBuffer, .14);
@@ -8611,6 +9280,14 @@
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
 
     if (state.nicknamePromptOpen) return;
+
+    if (state.shopOpen) {
+      if (event.code === 'Escape' || event.code === 'Enter' || event.code === 'Space') {
+        event.preventDefault();
+        closeShop();
+      }
+      return;
+    }
 
     if (state.settingsOpen) {
       if (event.code === 'Escape' || event.code === 'Enter' || event.code === 'Space') {
@@ -8789,6 +9466,40 @@
     dom.achievementCloseButton.addEventListener('click', closeAchievements);
     dom.achievementScreen.addEventListener('click', (event) => {
       if (event.target === dom.achievementScreen) closeAchievements();
+    });
+    dom.shopButton.addEventListener('click', openShop);
+    dom.shopCloseButton.addEventListener('click', closeShop);
+    dom.shopDoneButton.addEventListener('click', closeShop);
+    dom.shopScreen.addEventListener('click', (event) => {
+      if (event.target === dom.shopScreen) closeShop();
+    });
+    dom.shopTabs.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-shop-tab]');
+      if (!button) return;
+      state.shopTab = button.dataset.shopTab;
+      audio.sfx('click');
+      renderShop();
+      dom.shopBody.scrollTop = 0;
+    });
+    dom.shopBody.addEventListener('click', (event) => {
+      const buy = event.target.closest('[data-shop-buy]');
+      const equip = event.target.closest('[data-shop-equip]');
+      if (buy) {
+        const item = SHOP_ITEM_MAP.get(buy.dataset.shopBuy);
+        if (!item) return;
+        const ok = buyItem(item.id, item.price);
+        dom.shopStatus.textContent = ok ? `已购买「${item.name}」` : '金币不足，先去跑一局吧';
+        if (ok) audio.sfx('coin');
+        renderShop();
+        return;
+      }
+      if (equip) {
+        const item = SHOP_ITEM_MAP.get(equip.dataset.shopEquip);
+        if (!item) return;
+        equipItem(item.category, item.id);
+        audio.sfx('click');
+        renderShop();
+      }
     });
     dom.achievementLeaderboardButton.addEventListener('click', () => openAchievementBoard());
     dom.achievementBoardCloseButton.addEventListener('click', closeAchievementBoard);
@@ -9062,7 +9773,9 @@
     refreshAvatarUI();
     refreshModeUI();
     normalizeRetiredAchievements();
+    initializePlayerData();
     renderAchievements();
+    renderProfileBadge();
     updateMenuBest();
     state.customImage = null;
     if (state.customData) {
