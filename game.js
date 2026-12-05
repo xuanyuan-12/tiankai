@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    SUPER MARIO RUN — game logic
    Everything is drawn by hand on a canvas; no external assets.
    ============================================================ */
@@ -96,7 +96,7 @@
   });
 
   const SHOP_TABS = Object.freeze([
-    { id: 'effects', label: '外观特效', categories: ['skin', 'trail', 'stompFx', 'coinFx', 'weather', 'companion'] },
+    { id: 'effects', label: '外观特效', categories: ['trail', 'stompFx', 'coinFx', 'weather'] },
     { id: 'honors', label: '称号荣誉', categories: ['title', 'rankEffect'] },
     { id: 'theme', label: '界面主题', categories: ['uiTheme', 'deathScreen', 'recordFx', 'profileBg'] },
     { id: 'frame', label: '头像边框', categories: ['avatarFrame'] },
@@ -120,10 +120,6 @@
 
   const SHOP_ITEMS = Object.freeze([
     ...DEFAULT_SHOP_ITEMS,
-    { id: 'skin_shadow', category: 'skin', name: '暗影刺客', desc: '纯黑剪影，眼睛泛着红光。', price: 10000, icon: '🌑' },
-    { id: 'skin_gold', category: 'skin', name: '黄金土豪', desc: '金色角色，移动时洒落金粉。', price: 15000, icon: '🏆' },
-    { id: 'skin_ghost', category: 'skin', name: '幽灵形态', desc: '半透明幽蓝，边缘轻轻波动。', price: 12000, icon: '👻' },
-    { id: 'skin_pixel', category: 'skin', name: '像素复古', desc: '8-bit 像素块风格。', price: 10000, icon: '🟩' },
     { id: 'trail_neon', category: 'trail', name: '霓虹光轨', desc: '赛博朋克青色与品红发光线条。', price: 8000, icon: '🟦' },
     { id: 'trail_fire', category: 'trail', name: '烈焰风火轮', desc: '橙红残影，跳跃留下火圈。', price: 10000, icon: '🔥' },
     { id: 'trail_star', category: 'trail', name: '星空轨迹', desc: '闪烁的星星与星云。', price: 12000, icon: '✨' },
@@ -135,15 +131,12 @@
     { id: 'coin_donut', category: 'coinFx', name: '甜甜圈金币', desc: '粉色糖霜甜甜圈。', price: 15000, icon: '🍩' },
     { id: 'weather_snow', category: 'weather', name: '专属气象 · 雪', desc: '屏幕飘落雪花，不参与判定。', price: 20000, icon: '❄' },
     { id: 'weather_rain', category: 'weather', name: '专属气象 · 雨', desc: '屏幕划过雨滴线条。', price: 20000, icon: '🌧' },
-    { id: 'comp_firefly', category: 'companion', name: '环绕精灵 · 萤火虫', desc: '一只发光萤火虫跟随角色。', price: 15000, icon: '🟡' },
-    { id: 'comp_ghost', category: 'companion', name: '环绕精灵 · 小幽灵', desc: '一只半透明小幽灵跟随角色。', price: 15000, icon: '👻' },
-    { id: 'title_speed', category: 'title', name: '极速传说', desc: '名字前展示 [极速传说]。', price: 30000, icon: '⚡' },
-    { id: 'title_runner', category: 'title', name: '万米肝帝', desc: '名字前展示 [万米肝帝]。', price: 15000, icon: '🏃' },
-    { id: 'title_slip', category: 'title', name: '手残党', desc: '名字前展示 [手残党]。', price: 5000, icon: '🩹' },
+    { id: 'title_speed', category: 'title', name: '极速传说', desc: '在排行榜显示「极速传说」。', price: 30000, icon: '⚡' },
+    { id: 'title_runner', category: 'title', name: '万米肝帝', desc: '在排行榜显示「万米肝帝」。', price: 15000, icon: '🏃' },
+    { id: 'title_slip', category: 'title', name: '手残党', desc: '在排行榜显示「手残党」。', price: 5000, icon: '🩹' },
     { id: 'rank_glow', category: 'rankEffect', name: '霸屏高亮', desc: '排行榜自己的整行淡金发光。', price: 30000, icon: '💛' },
-    { id: 'rank_rainbow', category: 'rankEffect', name: '彩虹名字', desc: '排行榜名字显示彩虹渐变。', price: 20000, icon: '🌈' },
+    { id: 'rank_rainbow', category: 'rankEffect', name: '彩虹排行', desc: '排行榜整行显示彩虹渐变。', price: 20000, icon: '🌈' },
     { id: 'frame_crown', category: 'avatarFrame', name: '王冠流光', desc: '金冠头像边框，带流光动画。', price: 30000, icon: '👑' },
-    { id: 'frame_lightning', category: 'avatarFrame', name: '闪电边框', desc: '蓝色闪电跳动的头像边框。', price: 20000, icon: '⚡' },
     { id: 'ui_black', category: 'uiTheme', name: '极简黑白', desc: '主菜单与 UI 变黑白灰，去除圆角。', price: 10000, icon: '◐' },
     { id: 'ui_retro', category: 'uiTheme', name: '复古掌机', desc: '浅绿 GameBoy 像素风。', price: 15000, icon: '🎮' },
     { id: 'ui_cyber', category: 'uiTheme', name: '赛博全息', desc: '半透明蓝色发光框与扫描线。', price: 20000, icon: '🔷' },
@@ -2450,6 +2443,15 @@
     writeStore(STORAGE.bestsV3, JSON.stringify(state.bests));
   }
 
+  function cosmeticId(category, id) {
+    const item = SHOP_ITEM_MAP.get(id);
+    return item?.category === category && !item.default ? item.id : null;
+  }
+
+  function equippedCosmetic(category) {
+    return cosmeticId(category, state.playerData.equipped[category]);
+  }
+
   function normalizeBoardEntry(entry) {
     if (!entry || typeof entry !== 'object') return null;
     const score = Number(entry.score);
@@ -2466,6 +2468,8 @@
       v: 2,
       id: String(entry.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
       nickname: String(entry.nickname || entry.name || '').slice(0, 12),
+      cosmeticTitle: cosmeticId('title', entry.cosmeticTitle) || SHOP_ITEMS.find((item) => item.category === 'title' && !item.default && item.name === entry.title)?.id || null,
+      cosmeticRankEffect: cosmeticId('rankEffect', entry.cosmeticRankEffect),
       score: Math.max(0, Math.floor(score)),
       coins: Math.max(0, Math.floor(Number(entry.coins) || 0)),
       distance: Math.max(0, Math.floor(Number(entry.distance) || 0)),
@@ -2619,6 +2623,11 @@
     };
   }
 
+  const RETIRED_SHOP_PRICES = new Map(Object.entries({
+    skin_shadow: 10000, skin_gold: 15000, skin_ghost: 12000, skin_pixel: 10000,
+    comp_firefly: 15000, comp_ghost: 15000, frame_lightning: 20000,
+  }));
+
   function loadPlayerData() {
     const data = emptyPlayerData();
     const raw = readStore(STORAGE.playerData, null);
@@ -2630,7 +2639,12 @@
       }
       if (parsed && Array.isArray(parsed.ownedItems)) {
         const owned = new Set(DEFAULT_OWNED_ITEMS);
-        for (const id of parsed.ownedItems) {
+        for (const id of new Set(parsed.ownedItems)) {
+          const refund = RETIRED_SHOP_PRICES.get(id);
+          if (refund) {
+            data.totalCoins += refund;
+            data.needsMigration = true;
+          }
           if (SHOP_ITEM_MAP.has(id)) owned.add(id);
         }
         data.ownedItems = [...owned];
@@ -2667,6 +2681,7 @@
         state.playerData.equipped[category] = DEFAULT_EQUIPPED[category];
       }
     }
+    if (state.playerData.needsMigration) state.playerDataDirty = true;
     flushPlayerData();
     applyPlayerCosmetics();
   }
@@ -2744,12 +2759,6 @@
     return title && title.id !== 'title_none' ? `[${title.name}]` : '';
   }
 
-  function playerDisplayName(name) {
-    const value = String(name || '').trim();
-    const title = playerTitleLabel();
-    if (!title) return value;
-    return value ? `${title} ${value}` : title;
-  }
 
   const NICKNAME_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
   const NICKNAME_CHANGE_LIMIT = 2;
@@ -3757,7 +3766,7 @@
     const equipped = itemEquipped(item.category, item.id);
     const affordable = state.playerData.totalCoins >= item.price;
     if (equipped) {
-      return `<button class="shop-item__button is-equipped" type="button" disabled>已装备</button>`;
+      return `<button class="shop-item__button is-equipped" type="button" data-shop-unequip="${item.id}" aria-label="已装备，取消装备 ${escapeHtml(item.name)}">已装备 · 取消</button>`;
     }
     if (owned) {
       return `<button class="shop-item__button is-owned" type="button" data-shop-equip="${item.id}">装备</button>`;
@@ -3802,6 +3811,12 @@
             <span class="shop-item__price">${formatNumber(item.price)} <small>金币</small></span>
             ${shopButtonMarkup(item)}
           </div>`;
+        if (item.category === 'coinFx') {
+          const image = document.createElement('canvas');
+          image.width = image.height = 80;
+          image.getContext('2d').drawImage(coinFrame(item.id, 4), 0, 0);
+          card.querySelector('.shop-item__icon').replaceChildren(image);
+        }
         track.appendChild(card);
       }
       section.appendChild(track);
@@ -3838,7 +3853,6 @@
     document.querySelectorAll('.avatar-preview, .hud-avatar, .result-avatar').forEach((node) => {
       classes.forEach((name) => node.classList.remove(name));
       if (frame === 'frame_crown') node.classList.add('shop-frame-crown');
-      if (frame === 'frame_lightning') node.classList.add('shop-frame-lightning');
     });
   }
 
@@ -4351,7 +4365,7 @@
   }
 
   function updateNicknameUI() {
-    const label = playerDisplayName(state.nickname || '');
+    const label = (state.nickname || '');
     dom.nicknameText.textContent = label || '未设置';
     dom.nicknameButton.classList.toggle('is-set', Boolean(state.nickname));
     dom.nicknameButton.setAttribute('aria-label', state.nickname ? `修改昵称：${label}` : '设置昵称');
@@ -4777,7 +4791,8 @@
       v: 2,
       id: makeUuid(),
       nickname: state.nickname || '匿名',
-      title: playerTitleLabel(),
+      cosmeticTitle: equippedCosmetic('title'),
+      cosmeticRankEffect: equippedCosmetic('rankEffect'),
       score: Math.max(0, Math.floor(score)),
       coins: Math.max(0, Math.floor(run.coins)),
       distance: Math.max(0, Math.floor(run.distance)),
@@ -4843,18 +4858,20 @@
     const row = document.createElement('div');
     row.className = 'board-row';
     row.setAttribute('role', 'listitem');
-    const selfRow = Boolean(state.nickname) && String(entry.nickname || '') === String(state.nickname);
+    const selfRow = !entry.remote || Boolean(entry.playerId && entry.playerId === getOnlinePlayerId());
+    const title = selfRow ? playerTitleLabel() : SHOP_ITEM_MAP.get(entry.cosmeticTitle)?.name;
+    const effect = selfRow ? equippedCosmetic('rankEffect') : entry.cosmeticRankEffect;
+    if (effect === 'rank_glow') row.classList.add('board-row--glow');
+    if (effect === 'rank_rainbow') {
+      row.classList.add('board-row--rainbow');
+      if (state.reduceMotion) row.style.animation = 'none';
+    }
     if (entry.id === state.lastRunId) row.classList.add('is-current');
     if (selfRow) row.classList.add('is-self');
 
     const rankCell = document.createElement('span');
     rankCell.className = 'board-rank';
     if (rank <= 3) rankCell.classList.add(`board-rank--${rank}`);
-    if (selfRow) {
-      const rankFx = state.playerData.equipped.rankEffect;
-      if (rankFx === 'rank_glow') rankCell.classList.add('board-rank--glow');
-      if (rankFx === 'rank_rainbow') rankCell.classList.add('board-rank--rainbow');
-    }
     rankCell.textContent = String(rank);
 
     const playerCell = document.createElement('span');
@@ -4862,10 +4879,10 @@
     const playerNickname = document.createElement('strong');
     playerNickname.textContent = String(entry.nickname || '匿名').trim() || '匿名';
     playerCell.appendChild(playerNickname);
-    if (entry.title) {
+    if (title) {
       const playerTitle = document.createElement('em');
       playerTitle.className = 'board-title';
-      playerTitle.textContent = entry.title;
+      playerTitle.textContent = title;
       playerCell.appendChild(playerTitle);
     }
 
@@ -5256,6 +5273,8 @@
       id: String(row.id || ''),
       remote: true,
       playerId: String(row.player_id || '').trim(),
+      cosmeticTitle: cosmeticId('title', row.cosmetic_title),
+      cosmeticRankEffect: cosmeticId('rankEffect', row.cosmetic_rank_effect),
       nickname: String(row.player_name || row.nickname || '匿名').trim().slice(0, 12) || '匿名',
       score: Math.max(0, Math.floor(score)),
       coins: Math.max(0, Math.floor(Number(row.coins) || 0)),
@@ -5399,6 +5418,15 @@
     return unlocked;
   }
 
+  let legacyScoreSchema = false;
+
+  async function missingScoreCosmetics(response) {
+    if (response.status !== 400) return false;
+    const error = await response.clone().json().catch(() => null);
+    return Boolean(error && ['42703', 'PGRST204'].includes(error.code)
+      && /cosmetic_title|cosmetic_rank_effect/.test(error.message || ''));
+  }
+
   async function fetchOnlineScores(options = {}) {
     if (state.onlineLoading) return;
     if (!options.force && state.onlineFetchedAt && Date.now() - state.onlineFetchedAt < 20000) return;
@@ -5409,9 +5437,9 @@
     try {
       const select = 'id,player_id,player_name,mode,score,coins,distance,seconds,created_at';
       const modes = Object.keys(MODE_RULES);
-      const responses = await Promise.all(modes.map((mode) => {
+      const requestModes = (withCosmetics) => Promise.all(modes.map((mode) => {
         const params = new URLSearchParams({
-          select,
+          select: withCosmetics ? select + ',cosmetic_title,cosmetic_rank_effect' : select,
           order: 'score.desc,seconds.asc,created_at.asc',
           limit: String(ONLINE.fetchLimit),
           created_at: `gte.${ONLINE.epoch}`,
@@ -5422,6 +5450,11 @@
           headers: onlineHeaders({ Accept: 'application/json' }),
         });
       }));
+      let responses = await requestModes(!legacyScoreSchema);
+      if (!legacyScoreSchema && (await Promise.all(responses.map(missingScoreCosmetics))).some(Boolean)) {
+        legacyScoreSchema = true;
+        responses = await requestModes(false);
+      }
       const rows = [];
       for (const response of responses) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -5468,6 +5501,8 @@
     pending.push({
       id: entry.id,
       nickname: String(entry.nickname || state.nickname || '匿名').slice(0, 12),
+      cosmeticTitle: cosmeticId('title', entry.cosmeticTitle),
+      cosmeticRankEffect: cosmeticId('rankEffect', entry.cosmeticRankEffect),
       score: entry.score,
       coins: entry.coins,
       distance: entry.distance,
@@ -5490,14 +5525,20 @@
       distance: Math.max(0, Math.floor(Number(entry.distance) || 0)),
       seconds: Math.max(0, Math.round(Number(entry.seconds) || 0)),
     };
-    const response = await fetchWithTimeout(`${ONLINE.url}/rest/v1/${ONLINE.table}`, {
+    const submit = (body) => fetchWithTimeout(`${ONLINE.url}/rest/v1/${ONLINE.table}`, {
       method: 'POST',
-      headers: onlineHeaders({
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      }),
-      body: JSON.stringify(payload),
+      headers: onlineHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify(body),
     });
+    let response = await submit(legacyScoreSchema ? payload : {
+      ...payload,
+      cosmetic_title: cosmeticId('title', entry.cosmeticTitle),
+      cosmetic_rank_effect: cosmeticId('rankEffect', entry.cosmeticRankEffect),
+    });
+    if (!legacyScoreSchema && await missingScoreCosmetics(response)) {
+      legacyScoreSchema = true;
+      response = await submit(payload);
+    }
     // 409 means this exact run was already uploaded.
     if (response.ok || response.status === 409) return true;
     throw new Error(`HTTP ${response.status}`);
@@ -7031,109 +7072,6 @@
     }
   }
 
-  function drawCoin(x, y, time, phase, scale = 1) {
-    const angle = time * 3.4 + phase;
-    const face = Math.cos(angle);
-    const thickness = Math.sin(angle) * 3.8;
-    const width = .18 + Math.abs(face) * .82;
-    const edge = Math.max(1.8, 12 * width);
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-
-    // soft halo
-    ctx.globalAlpha = .2;
-    ctx.fillStyle = '#ffe66f';
-    ctx.beginPath();
-    ctx.arc(0, 0, 19, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // The dark back face is offset to one side, leaving a visible rim
-    // while the coin is turning.
-    ctx.save();
-    ctx.translate(thickness, 0);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, edge, 12, 0, 0, TAU);
-    ctx.fillStyle = '#b96a12';
-    ctx.fill();
-    ctx.restore();
-
-    // A thin side wall connects the back and front faces.
-    if (Math.abs(thickness) > .35) {
-      ctx.beginPath();
-      ctx.ellipse(thickness * .52, 0, edge * .92, 11.4, 0, 0, TAU);
-      ctx.fillStyle = '#d28a1c';
-      ctx.fill();
-    }
-
-    // front face
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 12 * width, 12, 0, 0, TAU);
-    const grad = ctx.createLinearGradient(-10 * width, -12, 10 * width, 12);
-    grad.addColorStop(0, '#fff8b4');
-    grad.addColorStop(.35, '#ffdc4f');
-    grad.addColorStop(.72, '#f6b72b');
-    grad.addColorStop(1, '#d88b13');
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.strokeStyle = '#a35f13';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    // inner pressed ring
-    ctx.beginPath();
-    ctx.ellipse(0, 0, Math.max(1.2, 8.3 * width), 8.3, 0, 0, TAU);
-    ctx.strokeStyle = 'rgba(255, 248, 177, .92)';
-    ctx.lineWidth = 1.3;
-    ctx.stroke();
-
-    // embossed five-point star, compressed with the face
-    if (Math.abs(face) > .32) {
-      ctx.save();
-      ctx.scale(Math.max(.16, width), 1);
-      ctx.beginPath();
-      for (let i = 0; i < 10; i += 1) {
-        const radius = i % 2 === 0 ? 5.1 : 2.25;
-        const a = -Math.PI / 2 + i * Math.PI / 5;
-        const px = Math.cos(a) * radius;
-        const py = Math.sin(a) * radius;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 247, 181, .72)';
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // bright edge glint on the leading side
-    ctx.beginPath();
-    ctx.ellipse(-1.2 * width, -1.4, Math.max(.8, 6.8 * width), 7.4, 0, 0, TAU);
-    ctx.strokeStyle = 'rgba(255, 252, 215, .46)';
-    ctx.lineWidth = .9;
-    ctx.stroke();
-    ctx.restore();
-
-    // sparkle
-    if (face > .6) {
-      const twinkle = (Math.sin(time * 6 + phase) + 1) / 2;
-      ctx.save();
-      ctx.translate(x + 14, y - 10);
-      ctx.rotate(time * .8 + phase);
-      ctx.globalAlpha = .35 + twinkle * .65;
-      ctx.fillStyle = '#fffce2';
-      ctx.beginPath();
-      ctx.moveTo(0, -5);
-      ctx.quadraticCurveTo(1, -1, 5, 0);
-      ctx.quadraticCurveTo(1, 1, 0, 5);
-      ctx.quadraticCurveTo(-1, 1, -5, 0);
-      ctx.quadraticCurveTo(-1, -1, 0, -5);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
 
   function drawSpikes(run) {
     for (const spike of run.spikes) {
@@ -7411,18 +7349,6 @@
     }
     p.squashX = squashX;
     p.squashY = squashY;
-    const skin = state.playerData.equipped.skin;
-    ctx.save();
-    if (skin === 'skin_shadow') {
-      ctx.filter = 'brightness(.32) saturate(.35) contrast(1.15)';
-    } else if (skin === 'skin_gold') {
-      ctx.filter = 'sepia(.9) saturate(2.1) brightness(1.18)';
-    } else if (skin === 'skin_ghost') {
-      ctx.globalAlpha = .62;
-      ctx.filter = 'hue-rotate(150deg) saturate(1.35) brightness(1.08)';
-    } else if (skin === 'skin_pixel') {
-      ctx.filter = 'contrast(1.35) saturate(1.6)';
-    }
     drawRunner(ctx, selectedAvatar(), sx, feet, {
       grounded: p.onGround,
       vy: p.vy,
@@ -7437,19 +7363,9 @@
       squashY,
       artScale: 1.1,
     });
-    ctx.restore();
-    if (skin === 'skin_ghost' && !run.dead) {
-      ctx.save();
-      ctx.globalAlpha = .16 + Math.sin(run.time * 5) * .05;
-      ctx.fillStyle = '#9fe8ff';
-      ctx.beginPath();
-      ctx.ellipse(sx, p.y + p.h / 2, 34, 47, 0, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
     ctx.globalAlpha = 1;
 
-    const nickname = playerDisplayName(state.nickname || '').trim();
+    const nickname = (state.nickname || '').trim();
     if (nickname && !run.dead) {
       ctx.save();
       ctx.font = '800 14px "Microsoft YaHei UI", "Microsoft YaHei", sans-serif';
@@ -8440,123 +8356,107 @@
     }
   }
 
-  function drawCoin(x, y, time, phase, scale = 1) {
-    const spin = Math.cos(time * 3.4 + phase);
-    const width = .25 + Math.abs(spin) * .75;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(width * scale, scale);
-    const coinFx = state.playerData.equipped.coinFx;
-    if (coinFx === 'coin_diamond') {
-      ctx.globalAlpha = .22;
-      ctx.fillStyle = '#bff5ff';
-      ctx.beginPath();
-      ctx.arc(0, 0, 20, 0, TAU);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      const grad = ctx.createLinearGradient(-10, -12, 10, 12);
-      grad.addColorStop(0, '#f5ffff');
-      grad.addColorStop(.48, '#8fe5ff');
-      grad.addColorStop(1, '#4d9ee8');
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = '#2f6d9b';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(0, -13);
-      ctx.lineTo(12, 0);
-      ctx.lineTo(0, 13);
-      ctx.lineTo(-12, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,.85)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.lineTo(0, 7);
-      ctx.moveTo(-7, -2);
-      ctx.lineTo(7, -2);
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-    if (coinFx === 'coin_donut') {
-      ctx.globalAlpha = .22;
-      ctx.fillStyle = '#ffc1db';
-      ctx.beginPath();
-      ctx.arc(0, 0, 20, 0, TAU);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.lineWidth = 7.5;
-      ctx.strokeStyle = '#d99245';
-      ctx.beginPath();
-      ctx.arc(0, 0, 8.6, 0, TAU);
-      ctx.stroke();
-      ctx.lineWidth = 5.2;
-      ctx.strokeStyle = '#ff8fbd';
-      ctx.beginPath();
-      ctx.arc(0, 0, 8.6, 0, TAU);
-      ctx.stroke();
-      const sprinkles = [['#fff3b0', -3, -5], ['#7de7ff', 3, -4], ['#c6a1ff', 4, 3], ['#fff9e8', -4, 3], ['#ffd23f', 0, 5]];
-      for (const [color, dx, dy] of sprinkles) {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(dx, dy, 1.3, 0, TAU);
-        ctx.fill();
-      }
-      ctx.restore();
-      return;
-    }
-    // glow
-    ctx.globalAlpha = .23;
-    ctx.fillStyle = '#ffe66f';
-    ctx.beginPath();
-    ctx.arc(0, 0, 19, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    // coin
-    ctx.beginPath();
-    ctx.arc(0, 0, 12, 0, TAU);
-    const grad = ctx.createLinearGradient(-9, -11, 9, 12);
-    grad.addColorStop(0, '#fff5ad');
-    grad.addColorStop(.42, '#ffd84b');
-    grad.addColorStop(1, '#f2a51f');
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.strokeStyle = '#a35f13';
-    ctx.lineWidth = 1.7;
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,250,202,.9)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, 8.3, 0, TAU);
-    ctx.stroke();
-    // tiny star shine
-    if (spin > .72) {
-      ctx.fillStyle = '#fffce1';
-      ctx.beginPath();
-      ctx.arc(-2, -3, 2.1, 0, TAU);
-      ctx.fill();
-    }
-    ctx.restore();
+  const COIN_FRAME_COUNT = 32;
+  const coinFrames = new Map();
 
-    // sparkle
-    if (spin > .64) {
-      const twinkle = (Math.sin(time * 6 + phase) + 1) / 2;
-      ctx.save();
-      ctx.translate(x + 14, y - 10);
-      ctx.rotate(time * .8 + phase);
-      ctx.globalAlpha = .35 + twinkle * .65;
-      ctx.fillStyle = '#fffce2';
-      ctx.beginPath();
-      ctx.moveTo(0, -5);
-      ctx.quadraticCurveTo(1, -1, 5, 0);
-      ctx.quadraticCurveTo(1, 1, 0, 5);
-      ctx.quadraticCurveTo(-1, 1, -5, 0);
-      ctx.quadraticCurveTo(-1, -1, 0, -5);
-      ctx.fill();
-      ctx.restore();
+  function coinFrame(style, frame) {
+    const key = `${style}:${frame}`;
+    if (coinFrames.has(key)) return coinFrames.get(key);
+    const image = document.createElement('canvas');
+    image.width = image.height = 80;
+    const art = image.getContext('2d');
+    art.setTransform(2, 0, 0, 2, 40, 40);
+    const angle = frame * TAU / COIN_FRAME_COUNT;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    const width = Math.max(.035, Math.abs(cosine));
+    const donut = style === 'coin_donut';
+    const diamond = style === 'coin_diamond';
+
+    function face(x, outer, inner = 0) {
+      art.beginPath();
+      art.ellipse(x, 0, outer * width, outer, 0, 0, TAU);
+      if (inner) art.ellipse(x, 0, inner * width, inner, 0, 0, TAU, true);
     }
+
+    if (diamond) {
+      const points = [[0, -14, 0], [12, 0, 0], [0, 14, 0], [-12, 0, 0], [0, 0, 8], [0, 0, -8]]
+        .map(([x, y, z]) => [x * cosine + z * sine, y, z * cosine - x * sine]);
+      const colors = ['#dffaff', '#79dcff', '#2799da', '#216bb4', '#7fdbff', '#b9f2ff', '#3aacf0', '#317bc4'];
+      const faces = colors.map((color, index) => {
+        const side = index % 4;
+        const vertices = [points[side], points[(side + 1) % 4], points[index < 4 ? 4 : 5]];
+        return { color, vertices, depth: vertices.reduce((sum, vertex) => sum + vertex[2], 0) };
+      });
+      for (const { color, vertices } of faces.sort((a, b) => a.depth - b.depth)) {
+        art.beginPath();
+        art.moveTo(vertices[0][0], vertices[0][1]);
+        art.lineTo(vertices[1][0], vertices[1][1]);
+        art.lineTo(vertices[2][0], vertices[2][1]);
+        art.closePath();
+        art.fillStyle = color;
+        art.fill();
+        art.strokeStyle = '#367caf';
+        art.lineWidth = .45;
+        art.stroke();
+      }
+    } else {
+      const depth = Math.abs(sine) * (donut ? 9 : 6);
+      const front = Math.sign(cosine) * sine * (donut ? 4.5 : 3);
+      const radius = donut ? 13 : 12;
+      for (let slice = 0; slice <= 14; slice++) {
+        const x = front * (2 * slice / 14 - 1);
+        face(x, radius, donut ? 5 : 0);
+        art.fillStyle = donut ? '#a95832' : '#9c5513';
+        art.fill('evenodd');
+      }
+      const shine = art.createLinearGradient(-7, -13, 9, 13);
+      for (const [stop, color] of (donut
+        ? [[0, '#ffe0eb'], [.43, '#ff96c3'], [1, '#bf3f82']]
+        : [[0, '#fff3ab'], [.42, '#ffd34b'], [1, '#e9901c']])) shine.addColorStop(stop, color);
+      face(front, radius, donut ? 5 : 0);
+      art.fillStyle = shine;
+      art.fill('evenodd');
+      art.lineWidth = .8;
+      art.strokeStyle = donut ? '#933451' : '#965411';
+      art.stroke();
+      if (width > .25 && donut) {
+        for (let i = 0; i < 7; i++) {
+          const theta = i * TAU / 7;
+          const x = front + Math.cos(theta) * 9 * width;
+          const y = Math.sin(theta) * 9;
+          art.fillStyle = i % 2 ? '#fcf4a6' : '#b9f5ff';
+          art.fillRect(x, y, Math.max(.7, width * 1.7), 1.2);
+        }
+      } else if (!donut && width > .25) {
+        face(front, 9.1);
+        art.strokeStyle = '#fff0a1';
+        art.stroke();
+        art.fillStyle = '#ab5816';
+        art.fillRect(front - width, -5, width * 2.3, 10);
+        art.fillStyle = '#fff0a1';
+        art.fillRect(front - width * 1.4, -5, width, 9);
+      }
+      if (!donut && depth > 2) {
+        art.strokeStyle = '#ffc052';
+        art.beginPath();
+        for (let y = -9; y <= 9; y += 3) {
+          const edge = front - Math.sign(front) * (depth * .52 + Math.sqrt(144 - y * y) * width);
+          art.moveTo(edge, y);
+          art.lineTo(edge - Math.sign(front) * depth * .28, y);
+        }
+        art.stroke();
+      }
+    }
+    coinFrames.set(key, image);
+    return image;
+  }
+
+  function drawCoin(x, y, time, phase, scale = 1) {
+    const rotation = mod(time * 3.4 + phase, TAU) / TAU;
+    const frame = Math.round(rotation * COIN_FRAME_COUNT) % COIN_FRAME_COUNT;
+    const image = coinFrame(state.playerData.equipped.coinFx, frame);
+    ctx.drawImage(image, x - 20 * scale, y - 20 * scale, 40 * scale, 40 * scale);
   }
 
   function drawSpikes(run) {
@@ -8835,18 +8735,6 @@
     }
     p.squashX = squashX;
     p.squashY = squashY;
-    const skin = state.playerData.equipped.skin;
-    ctx.save();
-    if (skin === 'skin_shadow') {
-      ctx.filter = 'brightness(.32) saturate(.35) contrast(1.15)';
-    } else if (skin === 'skin_gold') {
-      ctx.filter = 'sepia(.9) saturate(2.1) brightness(1.18)';
-    } else if (skin === 'skin_ghost') {
-      ctx.globalAlpha = .62;
-      ctx.filter = 'hue-rotate(150deg) saturate(1.35) brightness(1.08)';
-    } else if (skin === 'skin_pixel') {
-      ctx.filter = 'contrast(1.35) saturate(1.6)';
-    }
     drawRunner(ctx, selectedAvatar(), sx, feet, {
       grounded: p.onGround,
       vy: p.vy,
@@ -8861,19 +8749,9 @@
       squashY,
       artScale: 1.1,
     });
-    ctx.restore();
-    if (skin === 'skin_ghost' && !run.dead) {
-      ctx.save();
-      ctx.globalAlpha = .16 + Math.sin(run.time * 5) * .05;
-      ctx.fillStyle = '#9fe8ff';
-      ctx.beginPath();
-      ctx.ellipse(sx, p.y + p.h / 2, 34, 47, 0, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
     ctx.globalAlpha = 1;
 
-    const nickname = playerDisplayName(state.nickname || '').trim();
+    const nickname = (state.nickname || '').trim();
     if (nickname && !run.dead) {
       ctx.save();
       ctx.font = '800 14px "Microsoft YaHei UI", "Microsoft YaHei", sans-serif';
@@ -9070,51 +8948,6 @@
     drawBackground(state.menuCamera, time);
   }
 
-  function drawCompanion(run) {
-    const companion = state.playerData.equipped.companion;
-    if (companion === 'companion_none' || companion === 'comp_none' || run.dead) return;
-    const p = run.player;
-    const sx = p.x - run.cameraX + p.w / 2;
-    const bob = Math.sin(run.time * 4.4) * 5;
-    const orbit = Math.sin(run.time * 2.2) * 13;
-    const x = sx + orbit;
-    const y = p.y + 8 + bob;
-    ctx.save();
-    if (companion === 'comp_firefly') {
-      ctx.globalAlpha = .22 + Math.sin(run.time * 7) * .08;
-      ctx.fillStyle = '#f7ef8a';
-      ctx.beginPath();
-      ctx.arc(x, y, 13, 0, TAU);
-      ctx.fill();
-      ctx.globalAlpha = .9;
-      ctx.fillStyle = '#fff7a8';
-      ctx.beginPath();
-      ctx.arc(x, y, 3.2, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,210,.55)';
-      ctx.beginPath();
-      ctx.ellipse(x - 5, y - 2, 3.5, 1.6, -.5, 0, TAU);
-      ctx.ellipse(x + 5, y - 2, 3.5, 1.6, .5, 0, TAU);
-      ctx.fill();
-    } else if (companion === 'comp_ghost') {
-      ctx.globalAlpha = .52;
-      ctx.fillStyle = '#cfe7ff';
-      ctx.beginPath();
-      ctx.arc(x, y - 2, 7, Math.PI, 0);
-      ctx.quadraticCurveTo(x + 8, y + 9, x + 3, y + 8);
-      ctx.lineTo(x, y + 5);
-      ctx.lineTo(x - 3, y + 8);
-      ctx.quadraticCurveTo(x - 8, y + 9, x - 7, y - 2);
-      ctx.fill();
-      ctx.fillStyle = '#2b4a63';
-      ctx.beginPath();
-      ctx.arc(x - 2.4, y - 2, 1.1, 0, TAU);
-      ctx.arc(x + 2.4, y - 2, 1.1, 0, TAU);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
   function drawWeather(run) {
     const weather = state.playerData.equipped.weather;
     if (weather === 'weather_none') return;
@@ -9130,14 +8963,24 @@
         ctx.fill();
       }
     } else if (weather === 'weather_rain') {
-      ctx.strokeStyle = 'rgba(174, 221, 255, .48)';
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < 42; i++) {
-        const x = ((i * 83 + run.time * 160) % (DESIGN_W + 120)) - 60;
-        const y = (i * 47 + run.time * 320) % (DESIGN_H + 80);
+      const gutter = 64;
+      const span = DESIGN_H + gutter * 2;
+      for (let layer = 0; layer < 2; layer++) {
+        const speed = layer ? 435 : 285;
+        const length = layer ? 16 : 10;
+        const drift = .26;
+        ctx.strokeStyle = layer ? 'rgba(215, 240, 255, .52)' : 'rgba(173, 214, 244, .33)';
+        ctx.lineWidth = layer ? 1.35 : .85;
         ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - 4, y + 13);
+        for (let i = 0; i < (layer ? 20 : 27); i++) {
+          const travel = run.time * speed + (i * 137 + layer * 193) % span;
+          const pass = Math.floor(travel / span);
+          const y = travel % span - gutter;
+          const origin = mod((i + 1) * 137.51 + pass * 313.37 + layer * 47, DESIGN_W + gutter * 2) - gutter;
+          const x = origin - y * drift;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - length * drift, y + length);
+        }
         ctx.stroke();
       }
     }
@@ -9148,6 +8991,7 @@
     const run = state.run;
     if (!run) return;
     drawBackground(run.cameraX, run.time);
+    drawWeather(run);
     let shakeX = 0;
     let shakeY = 0;
     if (run.shake > 0) {
@@ -9194,10 +9038,8 @@
     drawParticles(run, 'particles');
     drawTrails(run);
     if (!run.dead || run.deathTimer < 1.4) drawPlayer(run);
-    drawCompanion(run);
     drawParticles(run, 'popups');
     ctx.restore();
-    drawWeather(run);
     if (run.invincible > 1.8 && !run.dead) {
       // small transient white edge cue on rescue
       ctx.save();
@@ -9214,6 +9056,7 @@
     const run = state.run;
     if (!run) return;
     drawBackground(run.cameraX, run.time);
+    drawWeather(run);
     const pitDeath = run.deathReason === 'pit';
     if (pitDeath) drawPlayer(run);
     drawGrounds(run);
@@ -9237,7 +9080,6 @@
     }
     drawParticles(run, 'particles');
     if (!pitDeath && run.deathTimer < 1.5) drawPlayer(run);
-    drawWeather(run);
     drawParticles(run, 'popups');
   }
 
@@ -9482,6 +9324,16 @@
       dom.shopBody.scrollTop = 0;
     });
     dom.shopBody.addEventListener('click', (event) => {
+      const unequip = event.target.closest('[data-shop-unequip]');
+      if (unequip) {
+        const item = SHOP_ITEM_MAP.get(unequip.dataset.shopUnequip);
+        if (item && itemEquipped(item.category, item.id)) {
+          equipItem(item.category, DEFAULT_EQUIPPED[item.category]);
+          dom.shopStatus.textContent = `已取消装备「${item.name}」`;
+          dom.shopBody.querySelector(`[data-shop-equip="${item.id}"]`)?.focus({ preventScroll: true });
+        }
+        return;
+      }
       const buy = event.target.closest('[data-shop-buy]');
       const equip = event.target.closest('[data-shop-equip]');
       if (buy) {

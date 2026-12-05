@@ -42,6 +42,7 @@ body {
 body {
   min-height: 100svh;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   overflow: hidden;
   background:
@@ -138,6 +139,7 @@ label:focus-visible {
    ------------------------------------------------------------ */
 
 .game-shell {
+  grid-area: 1 / 1;
   position: relative;
   z-index: 1;
   width: min(100vw, calc(100dvh * 16 / 9), 1680px);
@@ -6316,27 +6318,31 @@ body.shop-ui-cyber .shop-item__button {
   background: linear-gradient(90deg, rgba(255, 226, 120, .24), rgba(255, 249, 233, .32));
 }
 
-.board-rank--glow {
-  color: #6b4c00;
-  text-shadow: 0 0 7px rgba(255, 210, 63, .95), 0 0 14px rgba(255, 210, 63, .55);
+.board-row:is(.board-row--glow, .board-row--rainbow) {
+  color: #25252e;
+  border-radius: .45em;
 }
-
-.board-rank--rainbow {
-  background: linear-gradient(90deg, #ef4245, #ffb13f, #6ddc7a, #59c9ff, #b38cff, #ef4245);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: rankRainbow 2.4s linear infinite;
+.board-row.board-row--glow,
+.board-row.board-row--glow.is-current {
+  background: linear-gradient(90deg, #ffe6a0, #fff8df, #ffe6a0);
+  box-shadow: inset 0 0 0 1px #bc812b, 0 0 10px #ffbf54a0;
 }
-
-@keyframes rankRainbow {
-  to { background-position: 220% 0; }
+.board-row.board-row--rainbow,
+.board-row.board-row--rainbow.is-current {
+  background: linear-gradient(90deg, #ffc9ce, #ffe3a7, #c3efc3, #bde7ff, #e5ccff, #ffc9ce);
+  background-size: 200% 100%;
+  box-shadow: inset 0 0 0 1px #845d9f, 0 0 8px #ad84e580;
+  animation: rankRainbow 6s linear infinite alternate;
 }
-
+body .board-row:is(.board-row--glow, .board-row--rainbow) :is(.board-title, .board-score, .board-time, .board-date) {
+  color: #322942;
+}
+@keyframes rankRainbow { to { background-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .board-rank--rainbow { animation: none; }
+  .board-row.board-row--rainbow { animation: none; }
 }
+.shop-item__icon canvas { display: block; width: 100%; height: 100%; }
+.board-player-cell .board-title { display: block; margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .shop-card > .modal-heading,
 .shop-card > .shop-balance,
 .shop-card > .shop-tabs,
@@ -6352,4 +6358,44 @@ body.shop-ui-cyber .shop-item__button {
   min-height: 2.55em;
 }
 
-.shop-card { margin-inline: auto; }
+.screen--shop { align-items: center; justify-content: center; padding: 8px; }
+.shop-card { margin: 0; max-width: 100%; max-height: min(100%, 780px); min-height: 0; animation: none; }
+.shop-scroll { min-height: 0; }
+
+/* Keep foreground colors paired with the actual component surface. */
+body:is(.shop-ui-black, .shop-ui-cyber) {
+  --shop-surface: var(--paper);
+  --shop-raised: var(--cream);
+  --shop-accent: #ffe49a;
+  --shop-on-accent: #19232c;
+}
+body.shop-ui-cyber { --shop-accent: #83ecff; }
+body:is(.shop-ui-black, .shop-ui-cyber) :is(.board-table, .board-current, .board-empty, .board-status, .board-row--head, .shop-balance, .settings-row, .settings-daynight, .settings-presets, .control-row, .avatar-preview, .hud-meta, .hud-score, .shop-tab, .result-stats) {
+  background: var(--shop-raised);
+  color: var(--ink);
+}
+body:is(.shop-ui-black, .shop-ui-cyber) :is(.modal-heading p, .side-card__hint, .shop-item__body p, .shop-balance small, .shop-status, .shop-group__title, .board-date, .board-time, .settings-row label) {
+  color: var(--ink-soft);
+}
+body:is(.shop-ui-black, .shop-ui-cyber) :is(.shop-item__price, .shop-balance strong, .board-title) { color: var(--shop-accent); }
+body:is(.shop-ui-black, .shop-ui-cyber) :is(.shop-tab.is-active, .shop-item__button, .shop-done) { background: var(--shop-accent); color: var(--shop-on-accent); }
+body:is(.shop-ui-black, .shop-ui-cyber) .shop-item__button:disabled { background: var(--cream-deep); color: var(--ink-soft); opacity: 1; }
+.board-rank--1 { color: #553600; }
+.board-mode-chip { color: #16212d; background: #d5e9f8; }
+.board-mode-chip.mode--normal { background: #bde9c7; }
+.board-mode-chip.mode--hard { background: #ffdb9b; }
+.board-mode-chip.mode--extreme { background: #ffc0bd; }
+.board-mode-chip.mode--legacy { background: #e6dfd8; }
+.board-date, .board-row--head { color: #4f5b68; }
+
+.shop-item__button:disabled { color: #544c40; opacity: 1; }
+body:is(.shop-ui-black, .shop-ui-cyber) .board-current__note { color: var(--ink-soft); }
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .nickname-card :is(.micro-label, p, small, .button--primary) { font-size: max(12px, 1em); }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .shop-card { gap: .35em; padding: .55em .9em; }
+  .shop-card .modal-heading p, .shop-card .shop-status { display: none; }
+}
