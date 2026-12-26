@@ -1,0 +1,169 @@
+/* v0.4.4 · 日光庆典 —— 主视觉、新商品与细部彩蛋 */
+
+/* ------------------------------------------------------------------
+   1. 主界面徽标：糖果红立体字 × 青绿锦旗 × 金色完赛票
+   ------------------------------------------------------------------ */
+.game-shell .logo-lockup--mega {
+  display: block;
+  width: min(100%, clamp(310px, 57vw, 836px));
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  filter: drop-shadow(0 16px 18px rgba(8, 33, 50, .18));
+}
+
+.game-shell .mega-logo {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: 0;
+  line-height: 0;
+  transform: none;
+  text-shadow: none;
+}
+
+.game-shell .mega-logo__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.game-shell .mega-logo__extrude,
+.game-shell .mega-logo__edge,
+.game-shell .mega-logo__rim,
+.game-shell .mega-logo__fill,
+.game-shell .mega-logo__gloss {
+  font-family: "Arial Black", "Segoe UI Black", "Arial Rounded MT Bold", "Microsoft YaHei UI", sans-serif;
+  font-size: 206px;
+  font-weight: 900;
+  letter-spacing: -.012em;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.game-shell .mega-logo__extrude { fill: #142136; stroke: #142136; stroke-width: 28px; }
+.game-shell .mega-logo__edge { fill: #17243d; stroke: #17243d; stroke-width: 25px; }
+.game-shell .mega-logo__rim { fill: #ffe071; stroke: #ffe071; stroke-width: 19px; }
+.game-shell .mega-logo__fill { fill: url(#logo-berry); stroke: #a42038; stroke-width: 2.6px; }
+.game-shell .mega-logo__gloss { fill: url(#logo-candy); stroke: none; }
+
+.game-shell .mega-logo__super {
+  fill: #fffef3;
+  stroke: rgba(4, 86, 91, .34);
+  stroke-width: 1.3px;
+  paint-order: stroke fill;
+  font-family: "Arial Black", "Segoe UI Black", "Arial Rounded MT Bold", sans-serif;
+  font-size: 43px;
+  font-weight: 900;
+  letter-spacing: 6.2px;
+}
+
+.game-shell .mega-logo__run {
+  fill: #17243d;
+  font-family: "Arial Black", "Segoe UI Black", "Arial Rounded MT Bold", sans-serif;
+  font-size: 51px;
+  font-weight: 900;
+  letter-spacing: -.5px;
+}
+
+.game-shell .mega-logo__bang { fill: #e03645; }
+.game-shell .mega-logo__sparkles { animation: mega-twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes mega-twinkle {
+  0%, 100% { opacity: .92; }
+  50% { opacity: 1; }
+}
+
+.game-shell .logo-lockup--mega .logo-splash {
+  top: -8px;
+  right: -2px;
+  bottom: auto;
+  padding: 7px 12px 8px;
+  background: #fff9d9;
+  box-shadow: 3px 4px 0 #17243d;
+  color: #17243d;
+  font-size: 13px;
+  transform: rotate(4deg);
+  animation: mega-badge-bob 3s ease-in-out infinite;
+}
+
+.game-shell .logo-lockup--mega .logo-splash::before { content: "✦"; color: #0aa99f; }
+
+@keyframes mega-badge-bob {
+  0%, 100% { transform: rotate(4deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(-3px); }
+}
+
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1024px) {
+  .game-shell .screen--start .logo-lockup--mega { width: min(100%, 392px); }
+  .game-shell .logo-lockup--mega .logo-splash { top: -13px; right: -1px; bottom: auto; padding: 4px 8px 5px; border-width: 1.4px; font-size: clamp(9.5px, 2.75vw, 11px); box-shadow: 2px 2.5px 0 #17243d; }
+  .game-shell .logo-lockup--mega .mega-logo__gloss { opacity: .9; }
+}
+
+/* ------------------------------------------------------------------
+   2. 成就徽章：64 格细线双色印章
+   ------------------------------------------------------------------ */
+.game-shell .trophy-medal__icon svg.ach-emblem { width: 63%; height: 63%; overflow: visible; }
+.game-shell .trophy-medal.is-unlocked .ach-emblem { filter: drop-shadow(0 1px 0 rgba(14, 27, 46, .28)); }
+.game-shell .trophy-medal.is-locked .ach-emblem { opacity: .78; }
+.game-shell .trophy-medal.is-secret .ach-emblem { opacity: .58; }
+.game-shell .achievement-tooltip__icon svg.ach-emblem { width: 28px; height: 28px; }
+.game-shell .achievement-toast__icon svg.ach-emblem { width: 24px; height: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-shell .mega-logo__sparkles,
+  .game-shell .logo-lockup--mega .logo-splash { animation: none; }
+}
+
+/* ------------------------------------------------------------------
+   3. 棱彩虹环：头像边框的渐变折光与新货架微光
+   ------------------------------------------------------------------ */
+.game-shell .start-grid .avatar-preview.shop-frame-prism,
+.game-shell .result-avatar.shop-frame-prism,
+.game-shell .hud-avatar.shop-frame-prism {
+  border-color: transparent !important;
+  background: linear-gradient(#fff9e8, #fff9e8) padding-box, conic-gradient(from 210deg, #ff7c98, #ffd86a, #61e2c2, #5bbcff, #a993ff, #ff94d1, #ff7c98) border-box !important;
+}
+.game-shell .start-grid .avatar-preview.shop-frame-prism {
+  border-width: 4px !important;
+  box-shadow: 0 4px 0 var(--u-ink), 0 10px 16px rgba(20, 52, 77, .18), 0 0 0 1.5px rgba(23, 36, 61, .32) !important;
+}
+.game-shell .start-grid .avatar-preview.shop-frame-prism::after {
+  content: "✦";
+  position: absolute;
+  top: -13px;
+  right: -9px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.6px solid var(--u-ink);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d7f8ff, #c3b6ff 55%, #ffc4df);
+  box-shadow: 0 2px 0 var(--u-ink);
+  color: #fffef7;
+  font-size: 12px;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(23, 36, 61, .42);
+  transform: rotate(8deg);
+}
+.game-shell .result-avatar.shop-frame-prism { border-width: 3px !important; box-shadow: 0 0 0 1.5px rgba(255, 243, 198, .7), 0 0 14px rgba(126, 225, 255, .62) !important; }
+.game-shell .hud-avatar.shop-frame-prism { border-width: 3px !important; box-shadow: 0 0 0 1.5px #1c3655, 0 3px 0 var(--u-ink), 0 0 12px rgba(126, 225, 255, .62) !important; }
+
+.game-shell .shop-item[data-category-id="trail"] .shop-item__icon,
+.game-shell .shop-item[data-category-id="companion"] .shop-item__icon { position: relative; }
+.game-shell .shop-item[data-category-id="trail"] .shop-item__icon::after,
+.game-shell .shop-item[data-category-id="companion"] .shop-item__icon::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1.5px dashed rgba(255, 255, 255, .76);
+  border-radius: 13px;
+  pointer-events: none;
+  opacity: .55;
+}

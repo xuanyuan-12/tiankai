@@ -73,7 +73,6 @@
     avatarFrame: 'frame_none',
     title: 'title_none',
     rankEffect: 'rank_none',
-    uiTheme: 'ui_default',
     deathScreen: 'death_default',
     recordFx: 'record_default',
     profileBg: 'bg_default',
@@ -88,7 +87,6 @@
     companion: { label: '环绕精灵', tab: 'effects' },
     title: { label: '专属称号', tab: 'honors' },
     rankEffect: { label: '排行榜特效', tab: 'honors' },
-    uiTheme: { label: '界面主题', tab: 'theme' },
     deathScreen: { label: '结算画面', tab: 'theme' },
     recordFx: { label: '破纪录特效', tab: 'theme' },
     profileBg: { label: '个人主页', tab: 'theme' },
@@ -96,9 +94,9 @@
   });
 
   const SHOP_TABS = Object.freeze([
-    { id: 'effects', label: '外观特效', categories: ['trail', 'stompFx', 'coinFx', 'weather'] },
+    { id: 'effects', label: '外观特效', categories: ['trail', 'stompFx', 'coinFx', 'weather', 'companion'] },
     { id: 'honors', label: '称号荣誉', categories: ['title', 'rankEffect'] },
-    { id: 'theme', label: '界面主题', categories: ['uiTheme', 'deathScreen', 'recordFx', 'profileBg'] },
+    { id: 'theme', label: '结算展示', categories: ['deathScreen', 'recordFx', 'profileBg'] },
     { id: 'frame', label: '头像边框', categories: ['avatarFrame'] },
   ]);
 
@@ -112,7 +110,6 @@
     { id: 'title_none', category: 'title', name: '无称号', desc: '保持低调。', price: 0, icon: '—', default: true },
     { id: 'rank_none', category: 'rankEffect', name: '普通上榜', desc: '默认排行榜样式。', price: 0, icon: '·', default: true },
     { id: 'frame_none', category: 'avatarFrame', name: '无边框', desc: '默认头像边框。', price: 0, icon: '○', default: true },
-    { id: 'ui_default', category: 'uiTheme', name: '经典蘑菇', desc: '默认界面主题。', price: 0, icon: '🍄', default: true },
     { id: 'death_default', category: 'deathScreen', name: '经典结算', desc: '默认结算画面。', price: 0, icon: '★', default: true },
     { id: 'record_default', category: 'recordFx', name: '经典新纪录', desc: '默认破纪录提示。', price: 0, icon: '★', default: true },
     { id: 'bg_default', category: 'profileBg', name: '默认主页', desc: '默认个人主页。', price: 0, icon: '🏠', default: true },
@@ -120,29 +117,39 @@
 
   const SHOP_ITEMS = Object.freeze([
     ...DEFAULT_SHOP_ITEMS,
-    { id: 'trail_neon', category: 'trail', name: '霓虹光轨', desc: '赛博朋克青色与品红发光线条。', price: 8000, icon: '🟦' },
-    { id: 'trail_fire', category: 'trail', name: '烈焰风火轮', desc: '橙红残影，跳跃留下火圈。', price: 10000, icon: '🔥' },
-    { id: 'trail_star', category: 'trail', name: '星空轨迹', desc: '闪烁的星星与星云。', price: 12000, icon: '✨' },
-    { id: 'trail_leaf', category: 'trail', name: '落叶缤纷', desc: '飘落的秋叶拖尾。', price: 8000, icon: '🍂' },
-    { id: 'fx_sakura', category: 'stompFx', name: '樱花散落', desc: '踩死怪物时炸出粉色花瓣。', price: 12000, icon: '🌸' },
-    { id: 'fx_jelly', category: 'stompFx', name: '果冻爆裂', desc: '怪物碎成彩色果冻方块。', price: 8000, icon: '🍬' },
-    { id: 'fx_pixel', category: 'stompFx', name: '像素碎块', desc: '怪物碎成 8-bit 方块。', price: 10000, icon: '🟪' },
-    { id: 'coin_diamond', category: 'coinFx', name: '钻石金币', desc: '蓝色菱形金币，收集时爆出十字光。', price: 20000, icon: '💎' },
-    { id: 'coin_donut', category: 'coinFx', name: '甜甜圈金币', desc: '粉色糖霜甜甜圈。', price: 15000, icon: '🍩' },
-    { id: 'weather_snow', category: 'weather', name: '专属气象 · 雪', desc: '屏幕飘落雪花，不参与判定。', price: 20000, icon: '❄' },
-    { id: 'weather_rain', category: 'weather', name: '专属气象 · 雨', desc: '屏幕划过雨滴线条。', price: 20000, icon: '🌧' },
-    { id: 'title_speed', category: 'title', name: '极速传说', desc: '在排行榜显示「极速传说」。', price: 30000, icon: '⚡' },
-    { id: 'title_runner', category: 'title', name: '万米肝帝', desc: '在排行榜显示「万米肝帝」。', price: 15000, icon: '🏃' },
-    { id: 'title_slip', category: 'title', name: '手残党', desc: '在排行榜显示「手残党」。', price: 5000, icon: '🩹' },
-    { id: 'rank_glow', category: 'rankEffect', name: '霸屏高亮', desc: '排行榜自己的整行淡金发光。', price: 30000, icon: '💛' },
-    { id: 'rank_rainbow', category: 'rankEffect', name: '彩虹排行', desc: '排行榜整行显示彩虹渐变。', price: 20000, icon: '🌈' },
-    { id: 'frame_crown', category: 'avatarFrame', name: '王冠流光', desc: '金冠头像边框，带流光动画。', price: 30000, icon: '👑' },
-    { id: 'ui_black', category: 'uiTheme', name: '极简黑白', desc: '主菜单与 UI 变黑白灰，去除圆角。', price: 10000, icon: '◐' },
-    { id: 'ui_retro', category: 'uiTheme', name: '复古掌机', desc: '浅绿 GameBoy 像素风。', price: 15000, icon: '🎮' },
-    { id: 'ui_cyber', category: 'uiTheme', name: '赛博全息', desc: '半透明蓝色发光框与扫描线。', price: 20000, icon: '🔷' },
-    { id: 'death_tomb', category: 'deathScreen', name: '专属败北图', desc: '结算画面变成墓碑与摔碎手柄。', price: 12000, icon: '🪦' },
-    { id: 'record_firework', category: 'recordFx', name: '破纪录烟花', desc: '破纪录时全屏撒花并放烟花。', price: 15000, icon: '🎆' },
-    { id: 'profile_badge', category: 'profileBg', name: '成就勋章墙', desc: '主页展示 3 个最稀有成就。', price: 30000, icon: '🎖' },
+    { id: 'trail_neon', category: 'trail', name: '霓虹光轨', desc: '赛博朋克青色与品红发光线条。', price: 4000, icon: '🟦' },
+    { id: 'trail_fire', category: 'trail', name: '烈焰风火轮', desc: '橙红残影，跳跃留下火圈。', price: 5000, icon: '🔥' },
+    { id: 'trail_star', category: 'trail', name: '星空轨迹', desc: '闪烁的星星与星云。', price: 6000, icon: '✨' },
+    { id: 'trail_leaf', category: 'trail', name: '落叶缤纷', desc: '飘落的秋叶拖尾。', price: 4000, icon: '🍂' },
+    { id: 'trail_aurora', category: 'trail', name: '极光绸影', desc: '青绿与紫罗兰渐层的极光残影。', price: 9600, icon: '🌌' },
+    { id: 'trail_glacier', category: 'trail', name: '冰晶魅影', desc: '冰蓝透亮的寒霜残影，步步生光。', price: 8800, icon: '🧊' },
+    { id: 'fx_sakura', category: 'stompFx', name: '樱花散落', desc: '踩死怪物时炸出粉色花瓣。', price: 6000, icon: '🌸' },
+    { id: 'fx_jelly', category: 'stompFx', name: '果冻爆裂', desc: '怪物碎成彩色果冻方块。', price: 4000, icon: '🍬' },
+    { id: 'fx_pixel', category: 'stompFx', name: '像素碎块', desc: '怪物碎成 8-bit 方块。', price: 5000, icon: '🟪' },
+    { id: 'fx_bubble', category: 'stompFx', name: '虹彩泡泡', desc: '踩中怪物时，升起一串折射虹光的泡泡。', price: 7600, icon: '🫧' },
+    { id: 'fx_starfall', category: 'stompFx', name: '流星许愿', desc: '踩踏瞬间，星屑与流星四散飞舞。', price: 8800, icon: '🌠' },
+    { id: 'fx_confetti', category: 'stompFx', name: '彩纸礼花', desc: '每一下踩踏，都像拉开一只缤纷礼花筒。', price: 8200, icon: '🎊' },
+    { id: 'coin_diamond', category: 'coinFx', name: '钻石金币', desc: '蓝色菱形金币，收集时爆出十字光。', price: 10000, icon: '💎' },
+    { id: 'coin_donut', category: 'coinFx', name: '甜甜圈金币', desc: '粉色糖霜甜甜圈。', price: 7500, icon: '🍩' },
+    { id: 'coin_star', category: 'coinFx', name: '星愿金币', desc: '旋转的金色五角星，收集时洒下星屑。', price: 12800, icon: '⭐' },
+    { id: 'coin_heart', category: 'coinFx', name: '恋心金币', desc: '粉红爱心金币，每枚都像一颗小糖果。', price: 15000, icon: '💗' },
+    { id: 'weather_snow', category: 'weather', name: '专属气象 · 雪', desc: '屏幕飘落雪花，不参与判定。', price: 10000, icon: '❄' },
+    { id: 'weather_rain', category: 'weather', name: '专属气象 · 雨', desc: '屏幕划过雨滴线条。', price: 10000, icon: '🌧' },
+    { id: 'weather_petals', category: 'weather', name: '樱吹雪', desc: '粉色花瓣随风旋转飘落，不参与判定。', price: 12000, icon: '🌸' },
+    { id: 'weather_fireflies', category: 'weather', name: '萤火夏夜', desc: '点点流萤在林间明灭盘旋，不参与判定。', price: 14000, icon: '✨' },
+    { id: 'weather_autumn', category: 'weather', name: '枫叶信笺', desc: '红枫与银杏随风来信，不参与判定。', price: 12000, icon: '🍁' },
+    { id: 'comp_lumi', category: 'companion', name: '星灵露露', desc: '一只绕着你公转的小星星精灵，只负责陪跑。', price: 18000, icon: '🌟' },
+    { id: 'comp_mochi', category: 'companion', name: '云朵兔麻薯', desc: '软乎乎的云朵兔，蹦蹦跳跳跟在身后。', price: 16000, icon: '🐰' },
+    { id: 'title_speed', category: 'title', name: '极速传说', desc: '在排行榜显示「极速传说」。', price: 15000, icon: '⚡' },
+    { id: 'title_runner', category: 'title', name: '万米肝帝', desc: '在排行榜显示「万米肝帝」。', price: 7500, icon: '🏃' },
+    { id: 'title_slip', category: 'title', name: '手残党', desc: '在排行榜显示「手残党」。', price: 2500, icon: '🩹' },
+    { id: 'rank_glow', category: 'rankEffect', name: '霸屏高亮', desc: '排行榜自己的整行淡金发光。', price: 15000, icon: '💛' },
+    { id: 'rank_rainbow', category: 'rankEffect', name: '彩虹排行', desc: '排行榜整行显示彩虹渐变。', price: 10000, icon: '🌈' },
+    { id: 'frame_crown', category: 'avatarFrame', name: '王冠流光', desc: '金冠头像边框，带流光动画。', price: 15000, icon: '👑' },
+    { id: 'frame_prism', category: 'avatarFrame', name: '棱彩虹环', desc: '虹彩流转的棱镜头像框，随光变色。', price: 22000, icon: '💠' },
+    { id: 'death_tomb', category: 'deathScreen', name: '专属败北图', desc: '结算画面变成墓碑与摔碎手柄。', price: 6000, icon: '🪦' },
+    { id: 'record_firework', category: 'recordFx', name: '破纪录烟花', desc: '破纪录时全屏撒花并放烟花。', price: 7500, icon: '🎆' },
+    { id: 'profile_badge', category: 'profileBg', name: '成就勋章墙', desc: '主页展示 3 个最稀有成就。', price: 15000, icon: '🎖' },
   ]);
 
   const SHOP_ITEM_MAP = new Map(SHOP_ITEMS.map((item) => [item.id, item]));
@@ -797,6 +804,8 @@
   }
 
   function achievementIconMarkup(id) {
+    const emblem = window.ACHIEVEMENT_EMBLEMS_V044 && window.ACHIEVEMENT_EMBLEMS_V044[id];
+    if (emblem) return `<svg class="ach-emblem ach-emblem--${id}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${emblem}</svg>`;
     const meta = ACHIEVEMENT_META[id] || ACHIEVEMENT_META.s50k;
     return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ACHIEVEMENT_ICONS[meta.icon] || ACHIEVEMENT_ICONS.star}</svg>`;
   }
@@ -2626,6 +2635,7 @@
   const RETIRED_SHOP_PRICES = new Map(Object.entries({
     skin_shadow: 10000, skin_gold: 15000, skin_ghost: 12000, skin_pixel: 10000,
     comp_firefly: 15000, comp_ghost: 15000, frame_lightning: 20000,
+    ui_black: 10000, ui_retro: 15000, ui_cyber: 20000,
   }));
 
   function loadPlayerData() {
@@ -3800,6 +3810,7 @@
       for (const item of group.items) {
         const card = document.createElement('article');
         card.className = 'shop-item';
+        card.dataset.categoryId = item.category;
         if (itemEquipped(item.category, item.id)) card.classList.add('is-equipped');
         card.innerHTML = `
           <span class="shop-item__icon" aria-hidden="true">${item.icon}</span>
@@ -3849,21 +3860,17 @@
 
   function applyAvatarFrameClasses() {
     const frame = state.playerData.equipped.avatarFrame;
-    const classes = ['shop-frame-crown', 'shop-frame-lightning'];
+    const classes = ['shop-frame-crown', 'shop-frame-lightning', 'shop-frame-prism'];
     document.querySelectorAll('.avatar-preview, .hud-avatar, .result-avatar').forEach((node) => {
       classes.forEach((name) => node.classList.remove(name));
       if (frame === 'frame_crown') node.classList.add('shop-frame-crown');
+      if (frame === 'frame_prism') node.classList.add('shop-frame-prism');
     });
   }
 
   function applyPlayerCosmetics() {
     if (!state.playerData) return;
     const equipped = state.playerData.equipped;
-    const body = document.body;
-    ['arcade-theme-mono', 'arcade-theme-retro', 'arcade-theme-cyber'].forEach((name) => body.classList.remove(name));
-    if (equipped.uiTheme === 'ui_black') body.classList.add('arcade-theme-mono');
-    if (equipped.uiTheme === 'ui_retro') body.classList.add('arcade-theme-retro');
-    if (equipped.uiTheme === 'ui_cyber') body.classList.add('arcade-theme-cyber');
     applyAvatarFrameClasses();
     if (dom.shopEntryBalance) dom.shopEntryBalance.textContent = formatNumber(Math.max(0, Math.floor(state.playerData.totalCoins || 0)));
     if (dom.shopBalance) dom.shopBalance.textContent = formatNumber(Math.max(0, Math.floor(state.playerData.totalCoins || 0)));
@@ -6231,6 +6238,215 @@
     }
   }
 
+  function spawnBubbles(run, x, y) {
+    const colors = ['#8fdcff', '#ffaad8', '#ffe792', '#9af0d0', '#c4b5ff'];
+    const count = state.reduceMotion ? 5 : 10;
+    for (let i = 0; i < count; i++) {
+      const slot = acquireFx(run);
+      slot.kind = 'bubble';
+      slot.x = x + (Math.random() - .5) * 28;
+      slot.y = y + (Math.random() - .5) * 12;
+      slot.vx = (Math.random() - .5) * 135;
+      slot.vy = -(58 + Math.random() * 115);
+      slot.gravity = -16;
+      slot.drag = .984;
+      slot.size = 3.2 + Math.random() * 6.4;
+      slot.color = colors[i % colors.length];
+      slot.life = .52 + Math.random() * .42;
+      slot.maxLife = .94;
+      slot.shape = 'bubble';
+      slot.rotation = Math.random() * TAU;
+      slot.vrot = (Math.random() - .5) * 1.4;
+      slot.wobble = Math.random() * TAU;
+    }
+  }
+
+  function spawnStarfall(run, x, y) {
+    const palette = ['#ffe27a', '#fff6cb', '#cfb8ff', '#8be8ff'];
+    const count = state.reduceMotion ? 4 : 8;
+    for (let i = 0; i < count; i++) {
+      const angle = -Math.PI * (.12 + Math.random() * .76);
+      const velocity = 210 + Math.random() * 210;
+      const slot = acquireFx(run);
+      slot.kind = 'comet';
+      slot.x = x + (Math.random() - .5) * 12;
+      slot.y = y + (Math.random() - .5) * 8;
+      slot.vx = Math.cos(angle) * velocity;
+      slot.vy = Math.sin(angle) * velocity;
+      slot.gravity = 300;
+      slot.drag = .986;
+      slot.size = 2.1 + Math.random() * 2;
+      slot.color = palette[i % palette.length];
+      slot.life = .48 + Math.random() * .32;
+      slot.maxLife = .8;
+      slot.shape = 'comet';
+      slot.rotation = Math.atan2(slot.vy, slot.vx);
+    }
+    spawnBurst(run, x, y, '#ffe58a', state.reduceMotion ? 6 : 12, 205);
+    spawnSparkle(run, x, y, '#d5c4ff');
+  }
+
+  function spawnConfettiBurst(run, x, y) {
+    const colors = ['#ff6b7d', '#ffb83f', '#ffd84d', '#57d6a0', '#55c5f0', '#a98bff', '#ff8ecb'];
+    const count = state.reduceMotion ? 12 : 26;
+    for (let i = 0; i < count; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.55;
+      const velocity = 150 + Math.random() * 260;
+      const slot = acquireFx(run);
+      slot.kind = 'particle';
+      slot.shape = 'confetti';
+      slot.x = x + (Math.random() - .5) * 8;
+      slot.y = y + (Math.random() - .5) * 6;
+      slot.vx = Math.cos(angle) * velocity;
+      slot.vy = Math.sin(angle) * velocity;
+      slot.gravity = 610;
+      slot.drag = .972;
+      slot.w = 3.4 + Math.random() * 4.6;
+      slot.h = 2 + Math.random() * 2.4;
+      slot.size = slot.w;
+      slot.color = colors[i % colors.length];
+      slot.life = .52 + Math.random() * .4;
+      slot.maxLife = .92;
+      slot.rotation = Math.random() * TAU;
+      slot.vrot = (Math.random() - .5) * 22;
+    }
+  }
+
+  function drawCompanions(run) {
+    if (!run || run.dead) return;
+    const kind = state.playerData.equipped.companion;
+    if (kind === 'companion_none' || !kind) return;
+    const p = run.player;
+    const sx = p.x - run.cameraX + p.w / 2;
+    const t = run.time;
+    const calm = state.reduceMotion ? .3 : 1;
+    ctx.save();
+    if (kind === 'comp_lumi') {
+      for (let k = 2; k >= 1; k--) {
+        const a = t * 2.35 - k * .24;
+        const px = sx + Math.cos(a) * 35;
+        const py = p.y + p.h * .44 + Math.sin(a) * 17 - 6;
+        ctx.globalAlpha = .18 / k;
+        ctx.fillStyle = '#ffe374';
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5 - k * .8, 0, TAU);
+        ctx.fill();
+      }
+      const angle = t * 2.35;
+      const x = sx + Math.cos(angle) * 35;
+      const y = p.y + p.h * .44 + Math.sin(angle) * 17 - 6;
+      const pulse = .78 + Math.sin(t * 5.2) * .22 * calm;
+      ctx.globalAlpha = 1;
+      ctx.translate(x, y);
+      const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 21);
+      glow.addColorStop(0, `rgba(255,246,164,${.72 * pulse})`);
+      glow.addColorStop(.42, `rgba(255,221,93,${.32 * pulse})`);
+      glow.addColorStop(1, 'rgba(255,221,93,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 21, 0, TAU);
+      ctx.fill();
+      ctx.rotate(Math.sin(t * 2.8) * .23 * calm + .08);
+      const body = ctx.createLinearGradient(-7, -9, 6, 9);
+      body.addColorStop(0, '#fffbd0');
+      body.addColorStop(.45, '#ffe461');
+      body.addColorStop(1, '#ffad32');
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const radius = i % 2 === 0 ? 11 : 5.1;
+        const theta = -Math.PI / 2 + i * Math.PI / 5;
+        const px = Math.cos(theta) * radius;
+        const py = Math.sin(theta) * radius;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = body;
+      ctx.fill();
+      ctx.strokeStyle = '#8d5716';
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.fillStyle = '#23304b';
+      ctx.beginPath();
+      ctx.arc(-2.8, -.7, 1.05, 0, TAU);
+      ctx.arc(2.8, -.7, 1.05, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,126,121,.58)';
+      ctx.beginPath();
+      ctx.arc(-4.6, 1.5, 1.15, 0, TAU);
+      ctx.arc(4.6, 1.5, 1.15, 0, TAU);
+      ctx.fill();
+    } else if (kind === 'comp_mochi') {
+      const hop = Math.abs(Math.sin(t * 4.25)) * 9 * calm;
+      const x = sx - 43 + Math.sin(t * 1.65) * 5 * calm;
+      const y = p.y + p.h + 3 - hop;
+      ctx.globalAlpha = .2;
+      ctx.fillStyle = '#183f57';
+      ctx.beginPath();
+      ctx.ellipse(x, y - 1, 16 - hop * .35, 3.3, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.translate(x, y);
+      const fluff = ctx.createLinearGradient(0, -36, 0, 1);
+      fluff.addColorStop(0, '#fffef8');
+      fluff.addColorStop(.55, '#f9f5ff');
+      fluff.addColorStop(1, '#dcecff');
+      ctx.fillStyle = fluff;
+      ctx.strokeStyle = '#526b8d';
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = 'round';
+      const earSway = Math.sin(t * 3.1) * .1 * calm;
+      for (const [side, rot, len] of [[-1, -.38 + earSway, 12], [1, .2 + earSway * .6, 12.5]]) {
+        ctx.save();
+        ctx.translate(4 + side * 5.2, -22);
+        ctx.rotate(rot + side * .16);
+        ctx.beginPath();
+        ctx.ellipse(0, -len * .52, 3.7, len, 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffb7d1';
+        ctx.beginPath();
+        ctx.ellipse(0, -len * .55, 1.6, len * .64, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = fluff;
+        ctx.restore();
+      }
+      for (const [fx, fy, fr] of [[-15, -9, 6.3], [-12, -15, 6], [-17, -4, 5]]) {
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.ellipse(0, -11, 14.2, 12, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(5.5, -21, 11.4, 10.4, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fffef9';
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 12.5, 9.2, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,151,182,.55)';
+      ctx.beginPath();
+      ctx.ellipse(-3.1, -16.5, 2.5, 1.5, 0, 0, TAU);
+      ctx.ellipse(14.5, -17.5, 2.4, 1.5, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#31415c';
+      ctx.beginPath();
+      ctx.arc(.4, -21.3, 1.25, 0, TAU);
+      ctx.arc(10.4, -21.7, 1.25, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#ff9dbb';
+      ctx.beginPath();
+      ctx.ellipse(5.5, -18.1, 1.45, 1.05, 0, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function spawnTrail(run) {
     if (state.reduceMotion) return;
     if (countActiveFx(run, 'trail') >= FX_TRAIL_LIMIT) return;
@@ -6272,8 +6488,25 @@
     grantPlayerCoins(1);
     run.scoreFloat += 100;
     audio.sfx('coin');
-    spawnSparkle(run, coin.x, coin.y);
-    spawnBurst(run, coin.x, coin.y, '#ffe24e', 4, 110);
+    const coinFx = state.playerData.equipped.coinFx;
+    if (coinFx === 'coin_star') {
+      spawnSparkle(run, coin.x, coin.y, '#ffe58a');
+      spawnBurst(run, coin.x, coin.y, '#ffe58a', 6, 145);
+      spawnBurst(run, coin.x, coin.y, '#d6c6ff', 4, 105);
+    } else if (coinFx === 'coin_heart') {
+      spawnSparkle(run, coin.x, coin.y, '#ffc0dc');
+      spawnBurst(run, coin.x, coin.y, '#ff9bc4', 6, 125);
+      spawnBurst(run, coin.x, coin.y, '#fff0f6', 3, 90);
+    } else if (coinFx === 'coin_diamond') {
+      spawnSparkle(run, coin.x, coin.y, '#c5f4ff');
+      spawnBurst(run, coin.x, coin.y, '#7fdcff', 7, 150);
+    } else if (coinFx === 'coin_donut') {
+      spawnSparkle(run, coin.x, coin.y, '#ffe0ee');
+      spawnBurst(run, coin.x, coin.y, '#ff97c6', 6, 125);
+    } else {
+      spawnSparkle(run, coin.x, coin.y);
+      spawnBurst(run, coin.x, coin.y, '#ffe24e', 4, 110);
+    }
     const perHeart = (run.rules && run.rules.coinsPerHeart) || 30;
     const canHeal = !run.rules || run.rules.heal !== false;
     if (canHeal && !run.dead && run.hearts < run.maxHearts) {
@@ -6594,18 +6827,28 @@
         updateComboBadge();
         audio.sfx('stomp');
         const stompFx = state.playerData.equipped.stompFx;
-        const fxColor = stompFx === 'fx_sakura'
-          ? '#ff9ec7'
-          : stompFx === 'fx_jelly'
-            ? '#8ef0bb'
-            : stompFx === 'fx_pixel'
-              ? '#b59cff'
-              : (enemy.flying ? '#9fd8ff' : '#c77a45');
-        spawnBurst(run, enemy.x, enemy.y + 17, fxColor, stompFx === 'fx_sakura' || stompFx === 'fx_jelly' ? 18 : 14, 210);
-        if (stompFx === 'fx_sakura') spawnBurst(run, enemy.x, enemy.y + 15, '#ffe1ee', 6, 130);
-        if (stompFx === 'fx_jelly') spawnBurst(run, enemy.x, enemy.y + 17, '#d6ffe9', 6, 150);
-        if (stompFx === 'fx_pixel') spawnBurst(run, enemy.x, enemy.y + 14, '#7de7ff', 5, 120);
-        spawnSparkle(run, enemy.x, enemy.y + 16, stompFx === 'fx_sakura' ? '#ffd8ea' : '#ffe9a8');
+        if (stompFx === 'fx_bubble') {
+          spawnBubbles(run, enemy.x, enemy.y + 8);
+          spawnSparkle(run, enemy.x, enemy.y + 16, '#d9f5ff');
+        } else if (stompFx === 'fx_starfall') {
+          spawnStarfall(run, enemy.x, enemy.y + 12);
+        } else if (stompFx === 'fx_confetti') {
+          spawnConfettiBurst(run, enemy.x, enemy.y + 14);
+          spawnSparkle(run, enemy.x, enemy.y + 16, '#fff0a6');
+        } else {
+          const fxColor = stompFx === 'fx_sakura'
+            ? '#ff9ec7'
+            : stompFx === 'fx_jelly'
+              ? '#8ef0bb'
+              : stompFx === 'fx_pixel'
+                ? '#b59cff'
+                : (enemy.flying ? '#9fd8ff' : '#c77a45');
+          spawnBurst(run, enemy.x, enemy.y + 17, fxColor, stompFx === 'fx_sakura' || stompFx === 'fx_jelly' ? 18 : 14, 210);
+          if (stompFx === 'fx_sakura') spawnBurst(run, enemy.x, enemy.y + 15, '#ffe1ee', 6, 130);
+          if (stompFx === 'fx_jelly') spawnBurst(run, enemy.x, enemy.y + 17, '#d6ffe9', 6, 150);
+          if (stompFx === 'fx_pixel') spawnBurst(run, enemy.x, enemy.y + 14, '#7de7ff', 5, 120);
+          spawnSparkle(run, enemy.x, enemy.y + 16, stompFx === 'fx_sakura' ? '#ffd8ea' : '#ffe9a8');
+        }
         popup(run, enemy.x, enemy.y - 10, `+${formatNumber(points)}`, '#fff3a8');
         run.shake = Math.max(run.shake, 5);
         run.hitStopUntil = performance.now() + STOMP_HIT_STOP_MS;
@@ -6707,7 +6950,7 @@
   function updateEffects(run, dt) {
     for (const slot of run.fx) {
       if (!slot.active) continue;
-      if (slot.kind === 'particle' || slot.kind === 'dust' || slot.kind === 'sparkle') {
+      if (['particle', 'dust', 'sparkle', 'bubble', 'comet'].includes(slot.kind)) {
         slot.vy += slot.gravity * dt;
         slot.vx *= Math.pow(slot.drag, dt * 60);
         slot.x += slot.vx * dt;
@@ -7549,9 +7792,9 @@
     { at: .40, top: [112, 196, 226], upper: [191, 232, 224], lower: [255, 225, 164], bottom: [255, 213, 151], tint: [255, 186, 112], tintAlpha: .10, night: 0 },
     { at: .47, top: [92, 74, 130], upper: [216, 119, 118], lower: [255, 167, 92], bottom: [255, 210, 120], tint: [255, 128, 60], tintAlpha: .40, night: .15 },
     { at: .55, top: [36, 38, 78], upper: [107, 67, 88], lower: [197, 102, 91], bottom: [230, 150, 105], tint: [90, 50, 70], tintAlpha: .42, night: .55 },
-    { at: .65, top: [5, 20, 40], upper: [10, 33, 58], lower: [18, 51, 76], bottom: [29, 67, 91], tint: [3, 14, 32], tintAlpha: .46, night: .95 },
-    { at: .84, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .46, night: .9 },
-    { at: .96, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .46, night: .9 },
+    { at: .65, top: [5, 20, 40], upper: [10, 33, 58], lower: [18, 51, 76], bottom: [29, 67, 91], tint: [3, 14, 32], tintAlpha: .56, night: .95 },
+    { at: .84, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .56, night: .9 },
+    { at: .96, top: [9, 27, 55], upper: [17, 45, 75], lower: [27, 66, 95], bottom: [46, 94, 118], tint: [4, 16, 38], tintAlpha: .56, night: .9 },
     { at: .985, top: [38, 57, 91], upper: [105, 86, 112], lower: [213, 132, 107], bottom: [255, 196, 130], tint: [255, 150, 95], tintAlpha: .25, night: .35 },
     { at: 1, top: [58, 79, 120], upper: [209, 132, 124], lower: [255, 173, 119], bottom: [255, 225, 160], tint: [255, 145, 92], tintAlpha: .30, night: .15 },
   ];
@@ -7646,8 +7889,8 @@
     const startY = DESIGN_H * .30;
     const tint = ctx.createLinearGradient(0, startY, 0, DESIGN_H);
     tint.addColorStop(0, rgbCss(palette.tint, 0));
-    tint.addColorStop(.32, rgbCss(palette.tint, palette.tintAlpha * .72));
-    tint.addColorStop(1, rgbCss(palette.tint, palette.tintAlpha * .34));
+    tint.addColorStop(.32, rgbCss(palette.tint, Math.min(.58, palette.tintAlpha * .94)));
+    tint.addColorStop(1, rgbCss(palette.tint, palette.tintAlpha * .46));
     ctx.fillStyle = tint;
     ctx.fillRect(0, startY, DESIGN_W, DESIGN_H - startY);
   }
@@ -7874,7 +8117,7 @@
     ctx.restore();
   }
 
-  function drawHillLayer(camera, time) {
+  function drawHillLayer(camera, time, palette) {
     // far pale hills
     const farOffset = mod(camera * .15, 520);
     ctx.fillStyle = 'rgba(133,209,160,.55)';
@@ -7919,17 +8162,21 @@
     const castleOffset = mod(camera * .22, 2400);
     for (let i = 0; i < 2; i++) {
       const x = i * 2400 - castleOffset + 1560;
-      if (x > -180 && x < DESIGN_W + 180) {
-        // A small hill under the castle stops it from looking suspended in the air.
-        ctx.fillStyle = 'rgba(112, 183, 126, .62)';
+      if (palette && x > -180 && x < DESIGN_W + 180) {
+        // The keep is anchored to its own foothill, which overlaps the valley ridge.
+        const castleHill = ctx.createLinearGradient(0, GROUND_Y - 44, 0, GROUND_Y + 22);
+        castleHill.addColorStop(0, 'rgba(136,203,146,.86)');
+        castleHill.addColorStop(1, 'rgba(93,172,132,.92)');
+        ctx.fillStyle = castleHill;
         ctx.beginPath();
-        ctx.ellipse(x, GROUND_Y + 15, 94, 55, 0, Math.PI, TAU);
+        ctx.ellipse(x, GROUND_Y + 17, 104, 60, 0, Math.PI, TAU);
         ctx.fill();
-        ctx.fillStyle = 'rgba(72, 148, 91, .18)';
+        ctx.strokeStyle = 'rgba(228,250,207,.32)';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.ellipse(x, GROUND_Y + 2, 72, 16, 0, 0, TAU);
-        ctx.fill();
-        drawCastle(x, GROUND_Y - 6, .72);
+        ctx.ellipse(x, GROUND_Y + 17, 102, 58, 0, Math.PI * 1.06, Math.PI * 1.46);
+        ctx.stroke();
+        drawCastle(x, GROUND_Y - 7, .72, Math.round(palette.night * 100) / 100);
       }
     }
 
@@ -7940,9 +8187,147 @@
     valley.addColorStop(1, '#77bd8e');
     ctx.fillStyle = valley;
     ctx.fillRect(0, GROUND_Y - 10, DESIGN_W, DESIGN_H - GROUND_Y + 10);
+    if (state.mode === 'menu') drawForegroundMeadow(camera, time);
   }
 
-  function drawCastle(x, baseY, scale) {
+  function drawForegroundMeadow(camera, time) {
+    const ridgeY = (x) => GROUND_Y + 15 + Math.sin((x + camera * .58) * .025) * 3.2 + Math.sin((x - camera * .23) * .053 + 1.2) * 1.7;
+    const field = ctx.createLinearGradient(0, GROUND_Y + 10, 0, DESIGN_H);
+    field.addColorStop(0, '#a5e49a');
+    field.addColorStop(.22, '#8cdb96');
+    field.addColorStop(.55, '#70cd9b');
+    field.addColorStop(1, '#59bda4');
+    ctx.beginPath();
+    ctx.moveTo(-8, ridgeY(-8));
+    for (let x = 4; x <= DESIGN_W + 8; x += 8) ctx.lineTo(x, ridgeY(x));
+    ctx.lineTo(DESIGN_W + 8, DESIGN_H + 4);
+    ctx.lineTo(-8, DESIGN_H + 4);
+    ctx.closePath();
+    ctx.fillStyle = field;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(246,255,208,.5)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-8, ridgeY(-8) + 1.2);
+    for (let x = 4; x <= DESIGN_W + 8; x += 8) ctx.lineTo(x, ridgeY(x) + 1.2);
+    ctx.stroke();
+
+    // A soft, sun-warmed ribbon gives the meadow depth without competing with the menu.
+    ctx.save();
+    ctx.globalAlpha = .26;
+    const glow = ctx.createLinearGradient(0, GROUND_Y + 18, 0, DESIGN_H);
+    glow.addColorStop(0, 'rgba(245,255,190,.56)');
+    glow.addColorStop(.42, 'rgba(245,255,190,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, GROUND_Y + 15, DESIGN_W, DESIGN_H - GROUND_Y);
+    ctx.restore();
+
+    // Wind-combed grass ribbons follow the foreground parallax.
+    for (let band = 0; band < 3; band++) {
+      const baseY = 476 + band * 20;
+      ctx.strokeStyle = `rgba(46,146,112,${.105 - band * .018})`;
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const x = mod(i * 83.7 + band * 31 - camera * (.72 + band * .12), DESIGN_W + 100) - 50;
+        const y = baseY + Math.sin(i * 1.8 + band) * 4;
+        const sway = Math.sin(time * 1.15 + i * .8 + band) * 1.6;
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + 5 + sway, y - 2 + Math.sin(i + band) * 1.5, x + 11 + sway, y - 4);
+      }
+      ctx.stroke();
+    }
+
+    // Grass tufts on the bank, tucked between rolling clumps of wildflowers.
+    for (let i = 0; i < 26; i++) {
+      const x = mod(i * 149.63 + 43 - camera * .84, DESIGN_W + 100) - 50;
+      const depth = (i % 4) / 3;
+      const y = 465 + depth * 51 + Math.sin(i * 2.17) * 3;
+      const scale = .72 + depth * .45;
+      const sway = Math.sin(time * 1.4 + i * 1.31) * 1.4 * scale;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(44,139,104,.58)' : 'rgba(48,153,113,.48)';
+      ctx.lineWidth = 1.35;
+      ctx.lineCap = 'round';
+      for (const [dx, tip, lean] of [[-4.8, -6.5, -3.2], [-1.4, -10.5, -1.1], [2.4, -8.4, 1.6], [5.3, -5.2, 4]]) {
+        ctx.beginPath();
+        ctx.moveTo(dx * .45, 0);
+        ctx.quadraticCurveTo(dx * .7, tip * .5, dx + lean + sway, tip);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const blossoms = ['#fffdf1', '#ffe28b', '#ffb7d1', '#d9c7ff', '#fffdf1', '#ffd166'];
+    for (let i = 0; i < 19; i++) {
+      const x = mod(i * 131.71 + 88 - camera * .67, DESIGN_W + 92) - 46;
+      const depth = (i * 7 % 11) / 10;
+      const y = 469 + depth * 48;
+      const size = .78 + depth * .46;
+      const bend = Math.sin(time * .95 + i * 1.6) * 1.4 * size;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+      ctx.strokeStyle = 'rgba(39,132,97,.68)';
+      ctx.lineWidth = 1.05;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.quadraticCurveTo(-2.4, 0, bend, -8.4);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(63,158,114,.78)';
+      ctx.beginPath();
+      ctx.ellipse(-2.5, 1.1, 3.1, 1.2, -.55, 0, TAU);
+      ctx.fill();
+      ctx.translate(bend, -9);
+      const isDaisy = i % 3 !== 1;
+      if (isDaisy) {
+        ctx.fillStyle = blossoms[i % blossoms.length];
+        for (let p = 0; p < 5; p++) {
+          const a = p * TAU / 5 + i * .37;
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * 2.9, Math.sin(a) * 2.9, 2.15, 1.7, a, 0, TAU);
+          ctx.fill();
+        }
+        ctx.fillStyle = i % 2 === 0 ? '#ffc53d' : '#ffad5c';
+        ctx.beginPath();
+        ctx.arc(0, 0, 1.65, 0, TAU);
+        ctx.fill();
+      } else {
+        const petal = blossoms[i % blossoms.length];
+        ctx.fillStyle = petal;
+        ctx.beginPath();
+        ctx.moveTo(0, 2.4);
+        ctx.bezierCurveTo(-4, .8, -3.8, -3.7, -1.1, -3.7);
+        ctx.bezierCurveTo(-.2, -3.8, 0, -2.9, 0, -2.4);
+        ctx.bezierCurveTo(0, -2.9, .2, -3.8, 1.1, -3.7);
+        ctx.bezierCurveTo(3.8, -3.7, 4, .8, 0, 2.4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.45)';
+        ctx.beginPath();
+        ctx.ellipse(-.65, -1.5, .48, 1.1, -.25, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Tiny dew pearls catch the light near the bottom edge.
+    for (let i = 0; i < 9; i++) {
+      const x = mod(i * 211.3 + 30 - camera * .5, DESIGN_W + 40) - 20;
+      const y = 506 + (i * 17 % 26);
+      const twinkle = .3 + Math.abs(Math.sin(time * 1.8 + i * 2.2)) * .48;
+      ctx.fillStyle = `rgba(236,255,239,${twinkle})`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 1.7, .9, 0, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  function drawCastle(x, baseY, scale, nightGlow = 0) {
     ctx.save();
     ctx.translate(x, baseY);
     ctx.scale(scale, scale);
@@ -7978,12 +8363,18 @@
     ctx.fillStyle = '#dd7269';
     ctx.fill();
     ctx.stroke();
-    // windows
-    ctx.fillStyle = 'rgba(81,91,88,.55)';
+    // windows, with warm lamplight after sunset
+    ctx.save();
+    if (nightGlow > .04) {
+      ctx.shadowColor = `rgba(255,208,104,${.85 * nightGlow})`;
+      ctx.shadowBlur = 9 * nightGlow;
+    }
+    ctx.fillStyle = nightGlow > .04 ? `rgba(${Math.round(lerp(120, 255, nightGlow))},${Math.round(lerp(126, 220, nightGlow))},${Math.round(lerp(119, 121, nightGlow))},.82)` : 'rgba(81,91,88,.55)';
     for (const wx of [-42, -18, 8, 34]) {
       roundedRectPath(ctx, wx, -54, 8, 15, 4);
       ctx.fill();
     }
+    ctx.restore();
     // door
     roundedRectPath(ctx, -11, -30, 22, 30, 10);
     ctx.fillStyle = 'rgba(81,91,88,.55)';
@@ -8007,14 +8398,29 @@
 
   function drawBushes(camera) {
     const offset = mod(camera * .54 + 150, 330);
+    const activeRun = state.mode === 'menu' ? null : state.run;
     for (let i = -1; i < 5; i++) {
       const x = i * 330 - offset;
       const y = GROUND_Y + 2;
       if (x < -110 || x > DESIGN_W + 110) continue;
       const scale = .72 + (i % 3) * .11;
+      // A foreground shrub may peek over solid turf, but it must never hover across a pit.
+      if (activeRun && Array.isArray(activeRun.grounds)) {
+        const halfWidth = 52 * scale;
+        const supported = activeRun.grounds.some((ground) => {
+          const left = ground.x - activeRun.cameraX;
+          const right = left + ground.w;
+          return x - halfWidth >= left && x + halfWidth <= right;
+        });
+        if (!supported) continue;
+      }
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
+      ctx.fillStyle = 'rgba(22,91,77,.24)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 48, 12, 0, 0, TAU);
+      ctx.fill();
       ctx.fillStyle = '#3e9655';
       ctx.beginPath();
       ctx.ellipse(-27, 0, 25, 16, 0, 0, TAU);
@@ -8043,7 +8449,7 @@
     drawStars(phase, palette);
     drawCelestial(phase);
     drawMountainRange(camera, palette);
-    drawHillLayer(camera, time);
+    drawHillLayer(camera, time, palette);
     drawBushes(camera);
     drawLandTint(phase, palette);
   }
@@ -8354,6 +8760,8 @@
     const width = Math.max(.035, Math.abs(cosine));
     const donut = style === 'coin_donut';
     const diamond = style === 'coin_diamond';
+    const star = style === 'coin_star';
+    const heart = style === 'coin_heart';
 
     function face(x, outer, inner = 0) {
       art.beginPath();
@@ -8361,7 +8769,92 @@
       if (inner) art.ellipse(x, 0, inner * width, inner, 0, 0, TAU, true);
     }
 
-    if (diamond) {
+    if (star || heart) {
+      const starPath = (outer, inner) => {
+        art.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const radius = i % 2 === 0 ? outer : inner;
+          const theta = -Math.PI / 2 + i * Math.PI / 5;
+          const px = Math.cos(theta) * radius;
+          const py = Math.sin(theta) * radius + .6;
+          if (i === 0) art.moveTo(px, py); else art.lineTo(px, py);
+        }
+        art.closePath();
+      };
+      const heartPath = () => {
+        art.beginPath();
+        art.moveTo(0, 12.4);
+        art.bezierCurveTo(-4.2, 8.5, -15, 2.3, -15, -5.9);
+        art.bezierCurveTo(-15, -14.8, -4.2, -15.4, 0, -8.2);
+        art.bezierCurveTo(4.2, -15.4, 15, -14.8, 15, -5.9);
+        art.bezierCurveTo(15, 2.3, 4.2, 8.5, 0, 12.4);
+        art.closePath();
+      };
+      const thickness = Math.abs(sine) * 5.6;
+      const edgeDirection = -Math.sign(cosine) * thickness;
+      for (let slice = 8; slice >= 1; slice--) {
+        const offset = edgeDirection * slice / 8;
+        art.save();
+        art.translate(offset, 0);
+        art.scale(width, 1);
+        if (star) starPath(14.3, 6.5); else heartPath();
+        art.fillStyle = star ? '#bd7017' : '#a22f65';
+        art.fill();
+        art.restore();
+      }
+      art.save();
+      art.scale(width, 1);
+      const faceShade = art.createLinearGradient(-10, -14, 10, 14);
+      if (star) {
+        faceShade.addColorStop(0, '#fffbd0');
+        faceShade.addColorStop(.35, '#ffe45f');
+        faceShade.addColorStop(.72, '#ffc53d');
+        faceShade.addColorStop(1, '#f39a1e');
+        starPath(14.3, 6.5);
+        art.fillStyle = faceShade;
+        art.fill();
+        art.strokeStyle = '#9a5510';
+        art.lineWidth = .95;
+        art.lineJoin = 'round';
+        art.stroke();
+        starPath(8.6, 4.1);
+        art.fillStyle = 'rgba(255,252,212,.36)';
+        art.fill();
+        art.strokeStyle = 'rgba(163,94,15,.42)';
+        art.lineWidth = .55;
+        art.stroke();
+        art.beginPath();
+        art.ellipse(-5.1, -5.4, 2.5, 1.25, -.55, 0, TAU);
+        art.fillStyle = 'rgba(255,255,255,.75)';
+        art.fill();
+      } else {
+        faceShade.addColorStop(0, '#fff1f8');
+        faceShade.addColorStop(.24, '#ffb2d3');
+        faceShade.addColorStop(.58, '#ff72ad');
+        faceShade.addColorStop(1, '#e44286');
+        heartPath();
+        art.fillStyle = faceShade;
+        art.fill();
+        art.strokeStyle = '#8f2859';
+        art.lineWidth = .95;
+        art.lineJoin = 'round';
+        art.stroke();
+        art.beginPath();
+        art.ellipse(-6.2, -6.3, 3.5, 1.65, -.62, 0, TAU);
+        art.fillStyle = 'rgba(255,255,255,.78)';
+        art.fill();
+        art.beginPath();
+        art.arc(7.4, -6.2, .95, 0, TAU);
+        art.fillStyle = 'rgba(255,245,250,.66)';
+        art.fill();
+        art.beginPath();
+        art.ellipse(-.5, 3.3, 5.4, 4.1, 0, 0, TAU);
+        art.strokeStyle = 'rgba(255,230,241,.26)';
+        art.lineWidth = .8;
+        art.stroke();
+      }
+      art.restore();
+    } else if (diamond) {
       const points = [[0, -14, 0], [12, 0, 0], [0, 14, 0], [-12, 0, 0], [0, 0, 8], [0, 0, -8]]
         .map(([x, y, z]) => [x * cosine + z * sine, y, z * cosine - x * sine]);
       const colors = ['#dffaff', '#79dcff', '#2799da', '#216bb4', '#7fdbff', '#b9f2ff', '#3aacf0', '#317bc4'];
@@ -8769,7 +9262,11 @@
           ? 'brightness(1.25) saturate(1.35)'
           : trail === 'trail_leaf'
             ? 'hue-rotate(55deg) saturate(1.5) brightness(.95)'
-            : '';
+            : trail === 'trail_aurora'
+              ? 'hue-rotate(118deg) saturate(2) brightness(1.28)'
+              : trail === 'trail_glacier'
+                ? 'grayscale(1) brightness(1.85) sepia(1) hue-rotate(148deg) saturate(2.6)'
+                : '';
     for (const slot of run.fx) {
       if (!slot.active || slot.kind !== 'trail') continue;
       const alpha = clamp(slot.life / slot.maxLife, 0, 1) * (slot.alpha || .3);
@@ -8792,14 +9289,78 @@
   function drawParticles(run, layer = 'all') {
     if (layer !== 'popups') {
       for (const slot of run.fx) {
-        if (!slot.active || !['particle', 'dust', 'sparkle'].includes(slot.kind)) continue;
+        if (!slot.active || !['particle', 'dust', 'sparkle', 'bubble', 'comet'].includes(slot.kind)) continue;
         const alpha = clamp(slot.life / slot.maxLife, 0, 1);
         const sx = slot.x - run.cameraX;
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.translate(sx, slot.y);
+        if (slot.kind === 'bubble') {
+          const radius = slot.size * (1.25 - alpha * .42);
+          ctx.globalAlpha = alpha * .9;
+          ctx.rotate(Math.sin(slot.life * 5 + slot.wobble) * .16);
+          ctx.fillStyle = 'rgba(255,255,255,.18)';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, TAU);
+          ctx.fill();
+          ctx.strokeStyle = slot.color;
+          ctx.lineWidth = Math.max(.8, radius * .19);
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, TAU);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.95)';
+          ctx.lineWidth = Math.max(.65, radius * .17);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * .63, Math.PI * 1.02, Math.PI * 1.43);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,.9)';
+          ctx.beginPath();
+          ctx.arc(radius * .46, -radius * .38, Math.max(.55, radius * .1), 0, TAU);
+          ctx.fill();
+          ctx.restore();
+          continue;
+        }
+        if (slot.kind === 'comet') {
+          const tail = slot.size * (8 + (1 - alpha) * 5);
+          ctx.rotate(Math.atan2(slot.vy, slot.vx));
+          const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, slot.size * 5.4);
+          glow.addColorStop(0, 'rgba(255,255,255,.92)');
+          glow.addColorStop(.24, slot.color);
+          glow.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, slot.size * 5.4, 0, TAU);
+          ctx.fill();
+          const trailShade = ctx.createLinearGradient(-tail, 0, 0, 0);
+          trailShade.addColorStop(0, 'rgba(255,255,255,0)');
+          trailShade.addColorStop(.52, slot.color);
+          trailShade.addColorStop(1, '#ffffff');
+          ctx.fillStyle = trailShade;
+          ctx.beginPath();
+          ctx.moveTo(0, -slot.size * .86);
+          ctx.quadraticCurveTo(-tail * .56, -slot.size * .25, -tail, 0);
+          ctx.quadraticCurveTo(-tail * .56, slot.size * .25, 0, slot.size * .86);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, slot.size * .78, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+          continue;
+        }
         ctx.rotate(slot.rotation);
-        if (slot.shape === 'sparkle') {
+        if (slot.shape === 'confetti') {
+          const flutter = .26 + Math.abs(Math.cos(slot.rotation * .82 + slot.wobble)) * .74;
+          ctx.scale(1, flutter);
+          ctx.fillStyle = slot.color;
+          ctx.beginPath();
+          ctx.roundRect(-slot.w / 2, -slot.h / 2, slot.w, slot.h, Math.min(slot.w, slot.h) * .28);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.28)';
+          ctx.fillRect(-slot.w / 2 + .7, -slot.h / 2 + .45, slot.w - 1.4, .65);
+        } else if (slot.shape === 'sparkle') {
           ctx.fillStyle = slot.color;
           ctx.beginPath();
           for (let i = 0; i < 4; i++) {
@@ -8965,6 +9526,82 @@
         }
         ctx.stroke();
       }
+    } else if (weather === 'weather_petals') {
+      const petalColors = ['#ffb3d1', '#ffd1e2', '#ff91bd', '#ffe0ec'];
+      for (let i = 0; i < 21; i++) {
+        const speed = 32 + (i % 5) * 9;
+        const x = mod(i * 151.27 + run.time * (15 + i % 4 * 5), DESIGN_W + 80) - 40;
+        const y = mod(i * 79.13 + run.time * speed, DESIGN_H + 36) - 18;
+        const sway = Math.sin(run.time * 1.75 + i * 1.7) * 15;
+        const size = 2.5 + (i % 4) * .65;
+        ctx.save();
+        ctx.translate(x + sway, y);
+        ctx.rotate(run.time * (.62 + (i % 3) * .18) + i * .83);
+        ctx.scale(1, .58 + Math.abs(Math.sin(run.time * 2.1 + i)) * .42);
+        ctx.globalAlpha *= .88;
+        ctx.fillStyle = petalColors[i % petalColors.length];
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.4);
+        ctx.bezierCurveTo(size * 1.1, -size * 1.2, size * 1.3, size * .3, 0, size * 1.35);
+        ctx.bezierCurveTo(-size * 1.15, size * .5, -size * 1.2, -size * 1.1, 0, -size * 1.4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.38)';
+        ctx.beginPath();
+        ctx.ellipse(-size * .28, -size * .4, size * .22, size * .48, -.3, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (weather === 'weather_fireflies') {
+      for (let i = 0; i < 20; i++) {
+        const x = mod(i * 127.31 + Math.sin(run.time * .38 + i * 2.4) * 68 + run.time * (4 + i % 4), DESIGN_W + 48) - 24;
+        const y = 126 + (i * 67.3 % 264) + Math.cos(run.time * .56 + i * 1.37) * 30;
+        const pulse = .34 + Math.pow(Math.sin(run.time * (1.15 + i % 3 * .18) + i * 1.9), 2) * .62;
+        const radius = 5.5 + (i % 3) * 2.1;
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, `rgba(255,252,196,${.95 * pulse})`);
+        glow.addColorStop(.24, `rgba(255,230,105,${.72 * pulse})`);
+        glow.addColorStop(1, 'rgba(255,216,80,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255,254,222,${pulse})`;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.15, 0, TAU);
+        ctx.fill();
+      }
+    } else if (weather === 'weather_autumn') {
+      const leafColors = ['#ffb14e', '#ff854d', '#ffd166', '#e8673c', '#ffc078'];
+      for (let i = 0; i < 16; i++) {
+        const x = mod(i * 157.91 + run.time * (24 + (i % 5) * 7), DESIGN_W + 90) - 45;
+        const y = mod(i * 89.71 + run.time * (51 + (i % 4) * 10), DESIGN_H + 48) - 24;
+        const sway = Math.sin(run.time * 1.42 + i * 1.8) * 20;
+        const size = 3.5 + (i % 4) * .8;
+        ctx.save();
+        ctx.globalAlpha *= .9;
+        ctx.translate(x + sway, y);
+        ctx.rotate(run.time * (.7 + (i % 4) * .13) + i * .91);
+        ctx.scale(1, .58 + Math.abs(Math.cos(run.time * 1.5 + i)) * .42);
+        ctx.fillStyle = leafColors[i % leafColors.length];
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.5);
+        ctx.bezierCurveTo(size * .3, -size * 1.35, size * 1.2, -size * .78, size * 1.08, -size * .1);
+        ctx.bezierCurveTo(size * .98, size * .55, size * .32, size * .95, 0, size * 1.32);
+        ctx.bezierCurveTo(-size * .35, size * .9, -size * 1, size * .52, -size * 1.08, -size * .1);
+        ctx.bezierCurveTo(-size * 1.18, -size * .77, -size * .3, -size * 1.36, 0, -size * 1.5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(128,62,20,.52)';
+        ctx.lineWidth = .55;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.05);
+        ctx.lineTo(0, size * 1.95);
+        ctx.moveTo(0, -size * .08);
+        ctx.lineTo(size * .65, -size * .58);
+        ctx.moveTo(0, size * .22);
+        ctx.lineTo(-size * .63, -size * .22);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
     ctx.restore();
   }
@@ -9019,6 +9656,7 @@
     }
     drawParticles(run, 'particles');
     drawTrails(run);
+    drawCompanions(run);
     if (!run.dead || run.deathTimer < 1.4) drawPlayer(run);
     drawParticles(run, 'popups');
     ctx.restore();
