@@ -3860,10 +3860,10 @@
     if (!state.playerData) return;
     const equipped = state.playerData.equipped;
     const body = document.body;
-    ['shop-ui-black', 'shop-ui-retro', 'shop-ui-cyber'].forEach((name) => body.classList.remove(name));
-    if (equipped.uiTheme === 'ui_black') body.classList.add('shop-ui-black');
-    if (equipped.uiTheme === 'ui_retro') body.classList.add('shop-ui-retro');
-    if (equipped.uiTheme === 'ui_cyber') body.classList.add('shop-ui-cyber');
+    ['arcade-theme-mono', 'arcade-theme-retro', 'arcade-theme-cyber'].forEach((name) => body.classList.remove(name));
+    if (equipped.uiTheme === 'ui_black') body.classList.add('arcade-theme-mono');
+    if (equipped.uiTheme === 'ui_retro') body.classList.add('arcade-theme-retro');
+    if (equipped.uiTheme === 'ui_cyber') body.classList.add('arcade-theme-cyber');
     applyAvatarFrameClasses();
     if (dom.shopEntryBalance) dom.shopEntryBalance.textContent = formatNumber(Math.max(0, Math.floor(state.playerData.totalCoins || 0)));
     if (dom.shopBalance) dom.shopBalance.textContent = formatNumber(Math.max(0, Math.floor(state.playerData.totalCoins || 0)));
@@ -5640,160 +5640,142 @@
   function renderAchievements() {
     hideAchievementTooltip();
     const bucket = achievementBucket();
-    const count = Object.keys(bucket).length;
-    const previousLeft = dom.achievementList.scrollLeft;
-    const previousTop = dom.achievementList.scrollTop;
+    const total = MILESTONES.length;
+    const count = MILESTONES.reduce((sum, milestone) => sum + (bucket[milestone.id] ? 1 : 0), 0);
+    const percent = Math.round((count / Math.max(1, total)) * 100);
+    const remaining = Math.max(0, total - count);
+    const headline = count === total
+      ? '荣誉满堂，传奇加冕！'
+      : count >= total / 2
+        ? '行程过半，继续闪耀。'
+        : count > 0
+          ? '每一枚奖章，都有一段故事。'
+          : '第一枚奖章，正等着你。';
+
     dom.achievementList.innerHTML = '';
-    dom.achievementList.setAttribute(
-      'aria-label',
-      `成就三级导图，3 个一级类别、9 个分类，已解锁 ${count} / ${MILESTONES.length}`,
-    );
+    dom.achievementList.setAttribute('aria-label', `成就陈列室，已解锁 ${count} / ${total}`);
+    dom.achievementList.scrollTop = 0;
 
-    const canvas = document.createElement('div');
-    canvas.className = 'achievement-map__canvas';
-    canvas.style.width = `${ACHIEVEMENT_MAP.width}px`;
-    canvas.style.height = `${ACHIEVEMENT_MAP.height}px`;
+    const cabinet = document.createElement('div');
+    cabinet.className = 'trophy-cabinet';
 
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.classList.add('achievement-map__links');
-    svg.setAttribute('viewBox', `0 0 ${ACHIEVEMENT_MAP.width} ${ACHIEVEMENT_MAP.height}`);
-    svg.setAttribute('aria-hidden', 'true');
-    const addPath = (d, color, dashed = false) => {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', d);
-      path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', color);
-      path.setAttribute('stroke-width', dashed ? '1.6' : '2');
-      path.setAttribute('stroke-linecap', 'round');
-      path.setAttribute('opacity', dashed ? '.45' : '.82');
-      if (dashed) path.setAttribute('stroke-dasharray', '4 5');
-      svg.appendChild(path);
-    };
+    const summary = document.createElement('div');
+    summary.className = 'trophy-summary';
+    summary.innerHTML = `
+      <span class="trophy-summary__seal" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">${ACHIEVEMENT_ICONS.trophy}</svg></span>
+      <div class="trophy-summary__copy">
+        <span class="trophy-summary__eyebrow">COLLECTION PROGRESS <i aria-hidden="true">✦</i></span>
+        <strong>${headline}</strong>
+        <small>已点亮 <b>${count}</b> 枚 · 还有 <b>${remaining}</b> 枚等待收录</small>
+      </div>
+      <div class="trophy-summary__score">
+        <span class="trophy-ring" style="--progress: ${percent * 3.6}deg" aria-hidden="true"><span><b>${percent}</b><small>%</small></span></span>
+        <em>完成度</em>
+      </div>
+    `;
+    cabinet.appendChild(summary);
 
-    const branchById = new Map(ACHIEVEMENT_BRANCHES.map((branch) => [branch.id, branch]));
-    const rowById = new Map(ACHIEVEMENT_BRANCHES.map((branch, index) => [branch.id, index]));
-    const milestoneById = new Map(MILESTONES.map((item) => [item.id, item]));
+    const groups = document.createElement('div');
+    groups.className = 'trophy-groups';
 
     ACHIEVEMENT_GROUPS.forEach((group) => {
-      const rows = group.branchIds.map((id) => rowById.get(id)).filter((row) => row !== undefined);
-      if (!rows.length) return;
-      const firstRow = Math.min(...rows);
-      const lastRow = Math.max(...rows);
-      const firstCenterY = ACHIEVEMENT_MAP.rowStartY
-        + firstRow * ACHIEVEMENT_MAP.rowStepY
-        + ACHIEVEMENT_MAP.branchH / 2;
-      const lastCenterY = ACHIEVEMENT_MAP.rowStartY
-        + lastRow * ACHIEVEMENT_MAP.rowStepY
-        + ACHIEVEMENT_MAP.branchH / 2;
-      const groupCenterY = (firstCenterY + lastCenterY) / 2;
-      const groupTop = groupCenterY - ACHIEVEMENT_MAP.groupH / 2;
-      const groupCount = group.branchIds.reduce((total, branchId) => {
-        const branch = branchById.get(branchId);
-        return total + (branch ? branch.ids.length : 0);
-      }, 0);
+      const branches = group.branchIds
+        .map((branchId) => ACHIEVEMENT_BRANCHES.find((branch) => branch.id === branchId))
+        .filter(Boolean);
+      const groupIds = branches.flatMap((branch) => branch.ids);
+      const groupCount = groupIds.reduce((sum, id) => sum + (bucket[id] ? 1 : 0), 0);
 
-      addPath(
-        `M ${ACHIEVEMENT_MAP.groupX + ACHIEVEMENT_MAP.groupW} ${groupCenterY} H ${ACHIEVEMENT_MAP.groupBusX}`,
-        group.color,
-      );
-      addPath(
-        `M ${ACHIEVEMENT_MAP.groupBusX} ${firstCenterY} V ${lastCenterY}`,
-        group.color,
-      );
+      const section = document.createElement('section');
+      section.className = `trophy-group trophy-group--${group.id}`;
+      section.style.setProperty('--group-color', group.color);
+      section.setAttribute('aria-label', `${group.label}，已解锁 ${groupCount} / ${groupIds.length}`);
 
-      const groupNode = document.createElement('div');
-      groupNode.className = 'achievement-group';
-      groupNode.style.left = `${ACHIEVEMENT_MAP.groupX}px`;
-      groupNode.style.top = `${groupTop}px`;
-      groupNode.style.width = `${ACHIEVEMENT_MAP.groupW}px`;
-      groupNode.style.height = `${ACHIEVEMENT_MAP.groupH}px`;
-      groupNode.style.setProperty('--group-color', group.color);
-      groupNode.setAttribute('role', 'note');
-      groupNode.setAttribute('aria-label', `${group.label}，${groupCount} 个成就`);
-      const groupIcon = document.createElement('span');
-      groupIcon.className = 'achievement-group__icon';
-      groupIcon.textContent = '✦';
-      groupIcon.setAttribute('aria-hidden', 'true');
-      const groupTitle = document.createElement('strong');
-      groupTitle.textContent = group.label;
-      const groupTotal = document.createElement('small');
-      groupTotal.textContent = `${groupCount} 个`;
-      groupNode.append(groupIcon, groupTitle, groupTotal);
-      canvas.appendChild(groupNode);
-    });
+      const header = document.createElement('header');
+      header.className = 'trophy-group__head';
+      const seal = document.createElement('span');
+      seal.className = 'trophy-group__seal';
+      seal.setAttribute('aria-hidden', 'true');
+      seal.textContent = group.label.charAt(0);
+      const title = document.createElement('span');
+      title.className = 'trophy-group__title';
+      const name = document.createElement('strong');
+      name.textContent = group.label;
+      const caption = document.createElement('small');
+      caption.textContent = `${group.id.toUpperCase()} · ${groupIds.length} 枚奖章`;
+      title.append(name, caption);
+      const tally = document.createElement('span');
+      tally.className = 'trophy-group__tally';
+      tally.innerHTML = `<b>${groupCount}</b><span>/${groupIds.length}</span>`;
+      header.append(seal, title, tally);
+      section.appendChild(header);
 
-    ACHIEVEMENT_BRANCHES.forEach((branch, rowIndex) => {
-      const rowTop = ACHIEVEMENT_MAP.rowStartY + rowIndex * ACHIEVEMENT_MAP.rowStepY;
-      const rowCenterY = rowTop + ACHIEVEMENT_MAP.branchH / 2;
-      addPath(
-        `M ${ACHIEVEMENT_MAP.groupBusX} ${rowCenterY} H ${ACHIEVEMENT_MAP.branchX}`,
-        branch.color,
-      );
+      const branchList = document.createElement('div');
+      branchList.className = 'trophy-branches';
+      branches.forEach((branch) => {
+        const branchCount = branch.ids.reduce((sum, id) => sum + (bucket[id] ? 1 : 0), 0);
+        const branchEl = document.createElement('div');
+        branchEl.className = 'trophy-branch';
+        branchEl.style.setProperty('--branch-color', branch.color);
 
-      const category = document.createElement('div');
-      category.className = 'achievement-branch';
-      category.style.left = `${ACHIEVEMENT_MAP.branchX}px`;
-      category.style.top = `${rowTop}px`;
-      category.style.width = `${ACHIEVEMENT_MAP.branchW}px`;
-      category.style.height = `${ACHIEVEMENT_MAP.branchH}px`;
-      category.style.setProperty('--branch-color', branch.color);
-      const categoryDot = document.createElement('span');
-      categoryDot.setAttribute('aria-hidden', 'true');
-      const categoryLabel = document.createElement('strong');
-      categoryLabel.textContent = branch.label;
-      category.append(categoryDot, categoryLabel);
-      canvas.appendChild(category);
+        const branchHead = document.createElement('div');
+        branchHead.className = 'trophy-branch__head';
+        branchHead.innerHTML = `<span class="trophy-branch__dot" aria-hidden="true"></span><strong>${branch.label}</strong><span class="trophy-branch__count">${branchCount}/${branch.ids.length}</span>`;
+        branchEl.appendChild(branchHead);
 
-      let previousRight = ACHIEVEMENT_MAP.branchX + ACHIEVEMENT_MAP.branchW;
-      const nodeTop = rowTop + (ACHIEVEMENT_MAP.branchH - ACHIEVEMENT_MAP.nodeH) / 2;
-      branch.ids.forEach((id, index) => {
-        const milestone = milestoneById.get(id);
-        if (!milestone) return;
-        const unlockedAt = bucket[id];
-        const hiddenLocked = HIDDEN_ACHIEVEMENTS.has(id) && !unlockedAt;
-        const nodeX = ACHIEVEMENT_MAP.nodeX + index * ACHIEVEMENT_MAP.nodeStepX;
-        addPath(`M ${previousRight} ${rowCenterY} H ${nodeX}`, branch.color, !unlockedAt);
+        const medals = document.createElement('div');
+        medals.className = 'trophy-medals';
+        branch.ids.forEach((id) => {
+          const milestone = MILESTONES.find((item) => item.id === id);
+          if (!milestone) return;
+          const unlockedAt = bucket[id];
+          const hiddenLocked = HIDDEN_ACHIEVEMENTS.has(id) && !unlockedAt;
+          const challenge = isChallengeAchievement(id);
+          const medal = document.createElement('button');
+          medal.type = 'button';
+          medal.className = `trophy-medal ${unlockedAt ? 'is-unlocked' : 'is-locked'}${hiddenLocked ? ' is-secret' : ''}${challenge ? ' is-challenge' : ''}`;
+          medal.dataset.achievementId = id;
+          medal.style.setProperty('--achievement-color', hiddenLocked ? '#8c93a1' : achievementColor(id));
+          medal.setAttribute(
+            'aria-label',
+            unlockedAt
+              ? `${milestone.title}，已解锁。${achievementDescription(id)}`
+              : hiddenLocked
+                ? '未解锁隐藏成就：？？？'
+                : `未解锁成就：？？？。${achievementDescription(id)}`,
+          );
 
-        const node = document.createElement('div');
-        node.className = `achievement-node ${unlockedAt ? 'is-unlocked' : 'is-locked'}${hiddenLocked ? ' is-secret' : ''}`;
-        node.style.left = `${nodeX}px`;
-        node.style.top = `${nodeTop}px`;
-        node.style.width = `${ACHIEVEMENT_MAP.nodeW}px`;
-        node.style.height = `${ACHIEVEMENT_MAP.nodeH}px`;
-        node.style.setProperty('--branch-color', branch.color);
-        node.style.setProperty('--achievement-color', hiddenLocked ? '#6b7280' : achievementColor(id));
-        node.tabIndex = 0;
-        node.setAttribute('role', 'note');
-        node.setAttribute(
-          'aria-label',
-          unlockedAt
-            ? `${milestone.title}，已解锁。${achievementDescription(id)}`
-            : hiddenLocked
-              ? '未解锁隐藏成就：？？？'
-              : `未解锁成就：？？？。${achievementDescription(id)}`,
-        );
+          const icon = document.createElement('span');
+          icon.className = 'trophy-medal__icon';
+          icon.setAttribute('aria-hidden', 'true');
+          if (hiddenLocked) icon.innerHTML = '<span class="trophy-medal__secret">?</span>';
+          else icon.innerHTML = achievementIconMarkup(id);
+          medal.appendChild(icon);
+          if (challenge) {
+            const star = document.createElement('span');
+            star.className = 'trophy-medal__star';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = '★';
+            medal.appendChild(star);
+          }
 
-        const icon = document.createElement('span');
-        icon.className = 'achievement-node__icon';
-        if (hiddenLocked) icon.innerHTML = '<span class="achievement-node__secret">?</span>';
-        else icon.innerHTML = achievementIconMarkup(id);
-        node.appendChild(icon);
-        const showTooltip = () => showAchievementTooltip(node, milestone, unlockedAt);
-        node.addEventListener('mouseenter', showTooltip);
-        node.addEventListener('focus', showTooltip);
-        node.addEventListener('click', showTooltip);
-        node.addEventListener('mouseleave', hideAchievementTooltip);
-        node.addEventListener('blur', hideAchievementTooltip);
-        canvas.appendChild(node);
-        previousRight = nodeX + ACHIEVEMENT_MAP.nodeW;
+          const showTooltip = () => showAchievementTooltip(medal, milestone, unlockedAt);
+          medal.addEventListener('mouseenter', showTooltip);
+          medal.addEventListener('focus', showTooltip);
+          medal.addEventListener('click', showTooltip);
+          medal.addEventListener('mouseleave', hideAchievementTooltip);
+          medal.addEventListener('blur', hideAchievementTooltip);
+          medals.appendChild(medal);
+        });
+        branchEl.appendChild(medals);
+        branchList.appendChild(branchEl);
       });
+      section.appendChild(branchList);
+      groups.appendChild(section);
     });
 
-    canvas.insertBefore(svg, canvas.firstChild);
-    dom.achievementList.appendChild(canvas);
-    dom.achievementProgress.textContent = `已解锁 ${count} / ${MILESTONES.length}`;
-    dom.achievementList.scrollLeft = previousLeft;
-    dom.achievementList.scrollTop = previousTop;
+    cabinet.appendChild(groups);
+    dom.achievementList.appendChild(cabinet);
+    dom.achievementProgress.textContent = `已解锁 ${count} / ${total}`;
     updateAchievementBadge();
   }
 

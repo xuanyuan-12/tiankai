@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Daylight Arcade · v0.4.3 — in-run HUD
+   Dark score ticket, ivory counter chips and a little more air above the run.
+   ========================================================================== */
+
+.game-shell .hud {
+  inset: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) auto max(20px, env(safe-area-inset-left));
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.game-shell .hud-left { align-items: center; gap: 9px; }
+.game-shell .hud-right { align-items: center; gap: 7px; }
+
+.game-shell .hud-avatar {
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border: 2.5px solid var(--u-ink);
+  background: linear-gradient(150deg, #ffe66d, #ffc63a);
+  box-shadow: 0 3px 0 var(--u-ink), 0 8px 16px rgba(7, 28, 44, .2);
+}
+
+.game-shell .hud-avatar:hover { transform: rotate(-5deg) translateY(-1px); box-shadow: 0 4px 0 var(--u-ink), 0 10px 18px rgba(7, 28, 44, .22); }
+
+.game-shell .hud-avatar__badge {
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--u-ink);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fffdf2, #ffe6a4);
+  color: var(--u-ink);
+  font-size: 10px;
+  box-shadow: 0 1px 0 rgba(23, 36, 61, .35);
+}
+
+.game-shell .hud-avatar__badge .icon { width: 10px; height: 10px; }
+
+.game-shell .hud-score {
+  min-width: 116px;
+  padding: 5px 13px 6px;
+  border: 2px solid #0e192c;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 215, 92, .13), transparent 45%),
+    linear-gradient(180deg, #243b59 0%, #172842 100%);
+  color: #fffaf0;
+  box-shadow: 0 3px 0 rgba(16, 29, 48, .46), inset 0 1px 0 rgba(255, 255, 255, .14);
+  backdrop-filter: blur(8px);
+}
+
+.game-shell .hud-label {
+  color: #ffd968;
+  font-family: var(--u-num);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .2em;
+}
+
+.game-shell .hud-score strong {
+  color: #fffaf0;
+  font-family: var(--u-num);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: .035em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .24);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-shell .hud-chips { gap: 6px; }
+
+.game-shell .hud-chip {
+  gap: 4px;
+  min-height: 31px;
+  padding: 4px 10px;
+  border: 1.5px solid rgba(23, 36, 61, .76);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf5, #fff2d6);
+  color: var(--u-ink);
+  font-family: var(--u-num);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 0 rgba(23, 36, 61, .24), inset 0 1px 0 #fff;
+  backdrop-filter: none;
+}
+
+.game-shell .hud-chip .icon { width: 15px; height: 15px; }
+
+.game-shell .hud-chip--coin .icon {
+  color: #f3a51e;
+  filter: drop-shadow(0 1px 0 #92500d);
+}
+
+.game-shell .hud-chip small { margin-left: -1px; font-size: 10.5px; font-weight: 700; color: #5c687c; opacity: 1; }
+
+.game-shell .hearts {
+  gap: 3px;
+  height: 38px;
+  padding: 0 11px;
+  border: 2px solid #0e192c;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #243b59 0%, #172842 100%);
+  box-shadow: 0 3px 0 rgba(16, 29, 48, .4), inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: none;
+}
+
+.game-shell .heart {
+  width: 21px;
+  height: 21px;
+  color: #ff656d;
+  filter: drop-shadow(0 1px 0 #7e1d29);
+}
+
+.game-shell .heart.is-empty { color: rgba(255, 249, 233, .2); filter: none; }
+
+.game-shell .hud-right .round-button {
+  width: 42px;
+  height: 42px;
+  border-width: 2px;
+  background: linear-gradient(180deg, #fffef8, #ffefc9);
+  box-shadow: 0 3px 0 var(--u-ink), 0 8px 16px rgba(7, 28, 44, .18);
+}
+
+.game-shell .hud-right .round-button .icon { width: 19px; height: 19px; }
+.game-shell .hud-right .round-button:hover { background: linear-gradient(180deg, #fff9d8, #ffe08a); transform: translateY(-2px); box-shadow: 0 5px 0 var(--u-ink), 0 11px 18px rgba(7, 28, 44, .2); }
+.game-shell .hud-right .round-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--u-ink), 0 4px 8px rgba(7, 28, 44, .16); }
+
+.game-shell .combo-badge {
+  top: 86px;
+  padding: 5px 12px 6px;
+  border: 2px solid var(--u-ink);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffe66d, #ffc93a);
+  color: var(--u-ink);
+  font-family: var(--u-display);
+  box-shadow: 0 3px 0 rgba(15, 35, 48, .38);
+}
+
+.game-shell .touch-controls { right: max(20px, env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+
+.game-shell .jump-button {
+  border: 3px solid var(--u-ink);
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, .82), transparent 25%),
+    linear-gradient(145deg, #ffe875 2%, #ffd044 54%, #ffb72d 100%);
+  box-shadow: 0 5px 0 #b8641c, 0 13px 24px rgba(13, 34, 46, .25), inset 0 -3px 0 rgba(180, 101, 22, .22);
+  color: var(--u-ink);
+}
+
+.game-shell .jump-button:active,
+.game-shell .jump-button.is-pressed {
+  box-shadow: 0 2px 0 #b8641c, 0 5px 12px rgba(13, 34, 46, .2), inset 0 -2px 0 rgba(180, 101, 22, .22);
+}
+
+.game-shell .jump-button__arrow { color: var(--u-red-deep); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+.game-shell .jump-button__label { font-family: var(--u-font); }
+
+/* ---------- Portrait play: a two-tier left stack keeps every control on-screen ---------- */
+
+@media (max-width: 700px) {
+  .game-shell .hud {
+    inset: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 6px;
+  }
+
+  .game-shell .hud-left {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "avatar score" "chips chips";
+    justify-content: start;
+    align-items: center;
+    gap: 6px 6px;
+  }
+
+  .game-shell .hud-avatar { grid-area: avatar; width: 45px; height: 45px; border-width: 2px; box-shadow: 0 2.5px 0 var(--u-ink), 0 6px 12px rgba(7, 28, 44, .18); }
+  .game-shell .hud-score { grid-area: score; min-width: 108px; padding: 4px 10px 5px; border-radius: 12px; }
+  .game-shell .hud-score strong { font-size: 24px; }
+  .game-shell .hud-label { font-size: 9px; }
+  .game-shell .hud-chips { grid-area: chips; justify-self: start; gap: 5px; }
+  .game-shell .hud-chip { min-height: 27px; padding: 3px 8px; gap: 3px; font-size: 13px; box-shadow: 0 2px 0 rgba(23, 36, 61, .2), inset 0 1px 0 #fff; }
+  .game-shell .hud-chip .icon { width: 13px; height: 13px; }
+  .game-shell .hud-chip small { font-size: 9.5px; }
+
+  .game-shell .hud-right { gap: 5px; padding-top: 1px; }
+  .game-shell .hearts { height: 34px; gap: 2px; padding: 0 9px; box-shadow: 0 2.5px 0 rgba(16, 29, 48, .36), inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .game-shell .heart { width: 20px; height: 20px; }
+  .game-shell .hud-right .round-button { width: 38px; height: 38px; box-shadow: 0 2.5px 0 var(--u-ink), 0 6px 12px rgba(7, 28, 44, .16); }
+  .game-shell .hud-right .round-button .icon { width: 17px; height: 17px; }
+  .game-shell .combo-badge { top: 86px; }
+}
+
+@media (max-width: 359px) {
+  .game-shell .hud { inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) auto max(8px, env(safe-area-inset-left)); column-gap: 4px; }
+  .game-shell .hud-avatar { width: 40px; height: 40px; }
+  .game-shell .hud-score { min-width: 99px; padding: 4px 8px 5px; }
+  .game-shell .hud-score strong { font-size: 21px; }
+  .game-shell .hud-right { gap: 4px; }
+  .game-shell .hearts { height: 32px; padding: 0 7px; }
+  .game-shell .heart { width: 18px; height: 18px; }
+  .game-shell .hud-right .round-button { width: 34px; height: 34px; }
+  .game-shell .hud-right .round-button .icon { width: 15px; height: 15px; }
+}

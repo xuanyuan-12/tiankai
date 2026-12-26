@@ -1,0 +1,286 @@
+/* Daylight Arcade · v0.4.3 — portrait & compact screens */
+
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1024px) {
+  .game-shell .screen:not(.screen--start) { padding: 9px; }
+  .game-shell .screen:not(.screen--start) .modal { max-height: calc(100% - 2px); border-radius: 26px; }
+  .game-shell .screen--start .start-topline { top: 17px; left: 14px; right: 14px; }
+  .game-shell .screen--start .start-grid { align-items: flex-start; }
+  .game-shell .screen--start .hero-panel { top: auto; padding: clamp(104px, 14.2vh, 136px) 12px 26px; }
+
+  .game-shell .nickname-chip { gap: 6px; min-height: 42px; padding: 5px 12px 5px 6px; border-width: 2px; box-shadow: 0 3px 0 var(--u-ink), 0 8px 16px rgba(7, 28, 44, .18); }
+  .game-shell .nickname-chip::before { width: 26px; height: 26px; font-size: 12px; }
+  .game-shell .nickname-chip__copy { gap: 2px; }
+  .game-shell .nickname-chip__label { font-size: 9.5px !important; letter-spacing: .07em; }
+  .game-shell .nickname-chip strong { max-width: 124px; font-size: 14px !important; }
+  .game-shell .nickname-chip__edit { font-size: 13px !important; }
+  .game-shell .start-topline__right { gap: 8px; }
+  .game-shell .start-topline__right .round-button { width: 40px; height: 40px; border-width: 1.8px; box-shadow: 0 3px 0 var(--u-ink), 0 8px 15px rgba(7, 28, 44, .18); }
+  .game-shell .start-topline__right .round-button .icon { width: 18px; height: 18px; }
+
+  .game-shell .screen--start .logo-lockup { margin-top: 0; filter: drop-shadow(0 10px 12px rgba(8, 33, 50, .14)); }
+  .game-shell .screen--start .logo-mario { padding-right: .035em; font-size: clamp(67px, 19.8vw, 88px); -webkit-text-stroke-width: .062em; }
+  .game-shell .screen--start .logo-super { top: -.49em; left: -.04em; padding: .6em .86em .66em; border-width: 1.8px; border-radius: 9px; box-shadow: 3px 3px 0 var(--u-ink); font-size: clamp(12.5px, 3.55vw, 16px); letter-spacing: .14em; }
+  .game-shell .screen--start .logo-run { margin: 0 0 .49em -.07em; padding: .23em .45em .27em .43em; border-width: 1.8px; border-radius: 10px; box-shadow: 3px 4px 0 var(--u-red); font-size: clamp(24px, 6.7vw, 31px); }
+  .game-shell .screen--start .logo-splash { top: -1.2em; right: -.4em; bottom: auto; padding: .4em .65em .42em; border-width: 1.3px; box-shadow: 1.5px 2px 0 var(--u-ink); font-size: clamp(9px, 2.7vw, 11px); animation: none; transform: rotate(3deg); }
+  .game-shell .hero-panel .hero-title { gap: 9px; margin-top: 17px; font-size: clamp(18px, 4.9vw, 21px); letter-spacing: .2em; text-indent: .2em; }
+  .game-shell .hero-panel .hero-title::before, .game-shell .hero-panel .hero-title::after { width: 20px; }
+  .game-shell .profile-badge-wall { gap: 5px; margin-top: 10px; }
+  .game-shell .profile-badge-item { gap: 4px; padding: 3px 9px 3px 7px; font-size: 11px; }
+
+  .game-shell .screen--start .home-controls {
+    grid-template-columns: minmax(0, 1fr) 93px !important;
+    grid-template-rows: auto auto !important;
+    grid-template-areas: "center avatar" "side side";
+    width: 100%;
+    max-width: 398px;
+    margin: 25px auto 0;
+    border-radius: 26px;
+    box-shadow: 0 6px 0 var(--u-ink), 0 20px 34px rgba(6, 27, 43, .28), inset 0 2px 0 rgba(255, 255, 255, .9);
+  }
+  .game-shell .home-center { grid-area: center; padding: 15px 12px 12px 15px; border-left: 0; border-right: 1.5px dashed rgba(23, 36, 61, .18); }
+  .game-shell .home-center .mode-dock { padding: 3px; gap: 1px; border-radius: 13px; }
+  .game-shell .difficulty-switch { gap: 1px; }
+  .game-shell .difficulty-option { min-height: 32px; height: 32px; padding: 0 3px; border-radius: 9px; font-size: 12.5px; letter-spacing: .02em; }
+  .game-shell .diff-icon { display: none; }
+  .game-shell .home-center .hero-actions { gap: 7px; margin-top: 10px; }
+  .game-shell .hero-actions .button--primary { min-height: 54px; height: 54px; gap: 9px; padding: 0 12px 0 8px; border-radius: 17px; font-size: 20px; letter-spacing: .06em; box-shadow: 0 4px 0 #ad5d14, 0 10px 16px rgba(86, 49, 10, .22), inset 0 2px 0 rgba(255, 255, 255, .62); }
+  .game-shell .button__play { width: 36px; height: 36px; border-width: 1.6px; border-radius: 12px; }
+  .game-shell .button__play .icon { width: 17px; height: 17px; }
+  .game-shell .button__key { display: none; }
+  .game-shell .best-pill { gap: 5px; min-height: 24px; padding: 3px 10px 3px 8px; }
+  .game-shell .best-pill .icon { width: 12px; height: 12px; }
+  .game-shell .best-pill span { font-size: 10px; letter-spacing: .025em; }
+  .game-shell .best-pill strong { font-size: 13px; letter-spacing: .06em; }
+
+  .game-shell .start-grid .selector-panel { grid-area: avatar; justify-content: flex-start; padding: 17px 4px 10px; border-radius: 0 24px 0 0; background: linear-gradient(165deg, rgba(207, 239, 255, .76) 0%, rgba(240, 248, 255, .36) 58%, rgba(255, 244, 207, .5) 100%); }
+  .game-shell .start-grid .selector-title { gap: 4px; margin-bottom: 9px; font-size: 9.5px; letter-spacing: .12em; text-indent: .12em; }
+  .game-shell .start-grid .selector-title::before, .game-shell .start-grid .selector-title::after { width: 2.5px; height: 2.5px; }
+  .game-shell .start-grid .avatar-preview { width: 60px; height: 60px; margin: 3px auto 0; border-width: 2px; }
+  .game-shell .avatar-preview__edit { bottom: -10px; min-height: 20px; padding: 3px 7px; border-width: 1.3px; border-radius: 8px; font-size: 9px; white-space: nowrap; box-shadow: 0 1.5px 0 var(--u-ink); }
+  .game-shell .avatar-preview__name { margin-top: 16px; padding: 0; font-size: 11px; font-weight: 800; line-height: 1.4; letter-spacing: .03em; color: var(--u-ink); }
+
+  .game-shell .start-grid .home-side--left { grid-area: side; flex-direction: row; align-items: stretch; justify-content: space-between; gap: 5px; width: 100%; padding: 10px 8px 12px; border-top: 1.5px dashed rgba(23, 36, 61, .18); }
+  .game-shell .start-grid .home-side--left .side-card { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 47px; padding: 4px 3px; border: 1.5px solid rgba(23, 36, 61, .11); border-radius: 13px; background: #fffaf0; box-shadow: 0 2px 0 rgba(23, 36, 61, .08); }
+  .game-shell .start-grid .home-side--left .side-card:hover { background: #fff2cf; transform: translateY(-1px); }
+  .game-shell .start-grid .home-side--left .side-card + .side-card::before { display: none; }
+  .game-shell .start-grid .home-side--left .side-card__icon { width: 28px; height: 28px; border-width: 1.5px; border-radius: 10px; box-shadow: 0 2px 0 var(--u-ink), inset 0 1.5px 0 rgba(255, 255, 255, .45); }
+  .game-shell .start-grid .home-side--left .side-card__icon .icon { width: 15px; height: 15px; }
+  .game-shell .start-grid .home-side--left .side-card__body { flex: none; align-items: flex-start; gap: 3px; }
+  .game-shell .start-grid .home-side--left .side-card__body strong { gap: 3px; font-size: 13px; line-height: 1.2; letter-spacing: .01em; }
+  .game-shell .start-grid .home-side--left .side-card__body strong b { font-size: 10.5px; letter-spacing: .01em; }
+  .game-shell .start-grid .home-side--left .side-card__hint { display: none; }
+  .game-shell .start-grid .home-side--left .side-card__arrow { display: none; }
+  .game-shell .start-grid .home-side--left .side-card__meter { width: 100%; height: 3px; border-radius: 99px; }
+
+  /* dialogs */
+  .game-shell .screen:not(.screen--start) .modal { padding: 25px 17px 17px; border-width: 2px; }
+  .game-shell .modal .modal-heading { margin-bottom: 15px; }
+  .game-shell .modal .modal-heading h2 { margin-top: 8px; font-size: 28px; line-height: 1.2; }
+  .game-shell .modal .modal-heading p { max-width: 300px; margin-left: auto; margin-right: auto; font-size: 12.5px; line-height: 1.6; }
+  .game-shell .modal .micro-label { min-height: 22px; padding: 4px 10px; font-size: 9.5px; letter-spacing: .11em; }
+  .game-shell .modal .board-close { top: 12px; right: 12px; width: 33px; height: 33px; border-width: 1.8px; box-shadow: 0 2px 0 var(--u-ink); }
+  .game-shell .modal .board-close span { font-size: 13px; }
+
+  /* settings */
+  .game-shell .screen--settings .settings-card { width: 100%; padding: 25px 15px 17px; overflow-y: auto; }
+  .game-shell .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 11px; text-align: left; }
+  .game-shell .settings-col { gap: 11px; }
+  .game-shell .settings-col--sound { gap: 12px; padding: 13px; border-radius: 19px; }
+  .game-shell .settings-section--audio { gap: 11px; }
+  .game-shell .settings-section__title { gap: 8px; padding-bottom: 9px; }
+  .game-shell .settings-section__index { width: 26px; height: 22px; font-size: 10px; }
+  .game-shell .settings-section__title h3 { font-size: 14px; letter-spacing: .04em; }
+  .game-shell .settings-volume-list { gap: 9px; }
+  .game-shell .settings-volume { gap: 7px; padding: 10px 12px 9px; border-radius: 14px; }
+  .game-shell .settings-volume__head b { gap: 7px; font-size: 13px; }
+  .game-shell .settings-volume__head b::before { width: 24px; height: 24px; font-size: 12px; }
+  .game-shell .settings-volume__head output { min-width: 44px; padding: 3px 7px; font-size: 12px; }
+  .game-shell .settings-daynight { gap: 10px; padding: 10px 11px; border-radius: 14px; }
+  .game-shell .settings-daynight__text strong { font-size: 13px; }
+  .game-shell .settings-daynight__text small { max-width: 160px; font-size: 10.5px; line-height: 1.5; }
+  .game-shell .settings-presets { gap: 6px; }
+  .game-shell .settings-presets__label { font-size: 10px; }
+  .game-shell .settings-presets__options { gap: 4px; padding: 3px; border-radius: 12px; }
+  .game-shell .settings-preset { min-height: 32px; padding: 6px 2px; border-radius: 9px; font-size: 11.5px; }
+  .game-shell .settings-section--account { padding: 12px; border-radius: 18px; }
+  .game-shell .settings-section--account .settings-section__title { margin-bottom: 9px; padding-bottom: 8px; }
+  .game-shell .settings-account__head { gap: 9px; }
+  .game-shell .settings-account__badge { width: 34px; height: 34px; border-radius: 11px; font-size: 14px; }
+  .game-shell .settings-account__head strong { font-size: 13px; }
+  .game-shell .settings-account__head small { font-size: 10.5px; line-height: 1.5; }
+  .game-shell .settings-account__actions { gap: 7px; margin-top: 10px; }
+  .game-shell .settings-account__button { min-height: 34px; padding: 6px 12px; border-radius: 10px; font-size: 12px; }
+  .game-shell .settings-section--data { padding: 12px; border-radius: 18px; }
+  .game-shell .settings-section--data .settings-section__title { margin-bottom: 9px; padding-bottom: 8px; }
+  .game-shell .settings-clear__actions { gap: 6px; }
+  .game-shell .settings-clear__button { min-height: 36px; padding: 6px 3px; border-radius: 10px; font-size: 11px; }
+  .game-shell .settings-clear small { margin-top: 7px; font-size: 10px; line-height: 1.5; }
+  .game-shell .settings-about { padding: 3px 12px; border-radius: 16px; }
+  .game-shell .settings-about__row, .game-shell .settings-about__sponsor { min-height: 34px; padding: 6px 0; font-size: 11px; }
+  .game-shell .settings-footer { margin-top: 13px; padding-top: 13px; }
+  .game-shell .screen--settings .settings-done { width: 100%; min-height: 46px; height: 46px; padding: 0 24px; border-radius: 15px; font-size: 15px; }
+
+  /* field guide */
+  .game-shell .screen--help .help-card { width: 100%; padding: 24px 14px 17px; overflow-y: auto; }
+  .game-shell .screen--help .modal-heading { margin-bottom: 12px; }
+  .game-shell .help-content { padding: 5px 12px 9px; border-radius: 18px; font-size: 13px; }
+  .game-shell .help-content h3 { gap: 8px; padding: 13px 0 6px; font-size: 15px; letter-spacing: .04em; }
+  .game-shell .help-content h3::before { min-width: 28px; height: 21px; border-width: 1.3px; border-radius: 7px; font-size: 10px; box-shadow: 0 1.5px 0 var(--u-ink); }
+  .game-shell .help-content p { margin-bottom: 8px; padding: 0 0 0 0; font-size: 13px; line-height: 1.78; }
+  .game-shell .help-content ul { gap: 6px; margin-bottom: 8px; padding: 0 0 0 0; }
+  .game-shell .help-content li { padding-left: 15px; font-size: 13px; line-height: 1.72; }
+  .game-shell .help-content li::before { width: 5px; height: 5px; }
+  .game-shell .help-card .modal-footer { margin-top: 13px; padding-top: 13px; }
+  .game-shell .help-card .modal-footer .button { width: 100%; min-width: 0; min-height: 46px; height: 46px; padding: 0 24px; border-radius: 15px; font-size: 15px; }
+
+  /* pause & scorecard */
+  .game-shell .screen--pause .pause-card { width: min(100%, 400px); padding: 25px 19px 18px; }
+  .game-shell .pause-card .modal-heading { margin-bottom: 13px; }
+  .game-shell .pause-card .modal-heading h2 { font-size: 29px; }
+  .game-shell .pause-card .pause-stats { gap: 7px; margin-bottom: 13px; }
+  .game-shell .pause-card .pause-stats > div { padding: 10px 5px 9px; border-radius: 14px; }
+  .game-shell .pause-card .pause-stats span { font-size: 10px; letter-spacing: .06em; }
+  .game-shell .pause-card .pause-stats strong { font-size: 20px; }
+  .game-shell .pause-card .pause-stats > div:first-child strong { font-size: 22px; }
+  .game-shell .pause-card .modal-actions { gap: 8px; }
+  .game-shell .pause-card .modal-actions .button { min-height: 48px; height: 48px; border-radius: 14px; font-size: 14.5px; }
+  .game-shell .pause-card > .modal-footer { gap: 3px; margin-top: 13px; padding-top: 11px; }
+  .game-shell .screen--over .over-card { width: min(100%, 430px); padding: 24px 18px 17px; }
+  .game-shell .over-card .modal-heading { margin-bottom: 12px; }
+  .game-shell .over-card .modal-heading h2 { margin-top: 8px; font-size: 29px; }
+  .game-shell .result-hero { gap: 11px; margin-bottom: 10px; padding: 10px 12px 10px 10px; border-radius: 18px; }
+  .game-shell .result-hero .result-avatar { width: 62px; height: 62px; }
+  .game-shell .result-hero .result-score > span { font-size: 10px; letter-spacing: .13em; }
+  .game-shell .result-hero .result-score > strong { font-size: clamp(35px, 10vw, 43px); }
+  .game-shell .result-stats { gap: 6px; margin-bottom: 12px; }
+  .game-shell .over-card .result-stats > div { gap: 2px 4px; padding: 8px 4px 9px; border-radius: 13px; }
+  .game-shell .result-stats > div > span:not(.result-stat__icon) { font-size: 10.5px; letter-spacing: .02em; }
+  .game-shell .result-stats strong { font-size: 20px; }
+  .game-shell .over-card .modal-actions { gap: 8px; }
+  .game-shell .over-card .modal-actions .button { min-height: 48px; height: 48px; padding-left: 10px !important; padding-right: 10px !important; border-radius: 14px; font-size: 14.5px; }
+  .game-shell .over-card > .modal-footer { gap: 4px 10px; margin-top: 12px; padding-top: 11px; }
+  .game-shell .over-card > .modal-footer .text-button { min-height: 34px; padding: 5px 8px; font-size: 12px; }
+
+  /* boutique */
+  .game-shell .screen--shop .shop-card { width: 100%; gap: 9px; padding: 24px 12px 12px; border-radius: 26px; }
+  .game-shell .shop-card .modal-heading { margin-bottom: 2px; }
+  .game-shell .shop-balance { flex-wrap: wrap; gap: 4px 8px; padding: 9px 12px 9px 10px; border-radius: 15px; box-shadow: 0 3px 0 var(--u-ink), inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .game-shell .shop-balance::before { width: 27px; height: 27px; }
+  .game-shell .shop-balance span { font-size: 11px; }
+  .game-shell .shop-balance strong { font-size: 23px; }
+  .game-shell .shop-balance small { flex-basis: 100%; margin-left: 35px; font-size: 10px; line-height: 1.5; }
+  .game-shell .shop-tabs { gap: 2px; padding: 3px; border-radius: 13px; }
+  .game-shell .shop-tab { flex: 1 1 0; min-height: 34px; padding: 6px 4px; border-radius: 10px; font-size: 12px; letter-spacing: .01em; }
+  .game-shell .shop-scroll { margin-right: -3px; padding: 3px 4px 7px 1px; }
+  .game-shell .shop-group { margin-bottom: 12px; }
+  .game-shell .shop-group__title { margin-bottom: 6px; font-size: 11px; }
+  .game-shell .shop-group__title::before { height: 12px; }
+  .game-shell .shop-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .game-shell .shop-item { gap: 7px; padding: 10px 9px 9px; border-radius: 15px; }
+  .game-shell .shop-item__icon { width: 35px; height: 35px; border-width: 1.6px; border-radius: 11px; font-size: 18px; box-shadow: 0 2px 0 var(--u-ink), inset 0 1.5px 0 rgba(255, 255, 255, .5); }
+  .game-shell .shop-item__icon canvas { width: 25px; height: 25px; }
+  .game-shell .shop-item__body strong { font-size: 14px; }
+  .game-shell .shop-item__body p { min-height: 32px; margin-top: 2px; font-size: 11px; line-height: 1.45; }
+  .game-shell .shop-item__footer { flex-direction: column; align-items: stretch; gap: 6px; }
+  .game-shell .shop-item__price { font-size: 14px; }
+  .game-shell .shop-item__button { width: 100%; min-height: 31px; padding: 5px 6px; border-radius: 9px; font-size: 11.5px; }
+  .game-shell .shop-footer { gap: 6px; padding-top: 10px; }
+  .game-shell .shop-footer .board-count { flex: 1 1 auto; font-size: 10.5px; line-height: 1.55; }
+  .game-shell .shop-footer .shop-done { flex: none; min-width: 126px; min-height: 42px; height: 42px; padding: 0 20px; border-radius: 13px; font-size: 14.5px; }
+
+  /* hall of fame */
+  .game-shell .screen--board .board-card { width: 100%; padding: 25px 12px 15px; }
+  .game-shell .board-sources { margin-bottom: 10px; padding: 3px; border-radius: 13px; }
+  .game-shell .board-sources .board-source { min-width: 70px; min-height: 32px; padding: 6px 13px; border-radius: 9px; font-size: 12.5px; }
+  .game-shell .board-sources .board-refresh { min-height: 32px; padding: 5px 10px; font-size: 11px; }
+  .game-shell .board-card .board-global-views { margin-left: 2px; padding: 2px; border-radius: 9px; }
+  .game-shell .board-card .board-global-views .board-source { min-height: 26px; padding: 4px 7px; font-size: 10px; }
+  .game-shell .board-filters { width: 100%; max-width: 310px; gap: 2px; padding: 3px; border-radius: 12px; }
+  .game-shell .board-filters .board-filter { flex: 1 1 0; min-width: 0; min-height: 32px; padding: 5px 4px; border-radius: 9px; font-size: 12px; }
+  .game-shell .board-card .board-status { margin-bottom: 9px; padding: 0 4px; font-size: 10.5px; line-height: 1.55; }
+  .game-shell .board-card .board-table { max-height: min(38vh, 340px); margin: 0 -2px; padding: 0 2px 3px; }
+  .game-shell .board-card .board-row { grid-template-columns: 32px minmax(0, 1fr) 48px 68px; column-gap: 6px; min-height: 46px; padding: 6px 8px; border-radius: 12px; font-size: 12px; }
+  .game-shell .board-card .board-row--head { min-height: 32px; padding-top: 6px; padding-bottom: 7px; border-radius: 10px; font-size: 9.5px; letter-spacing: .07em; }
+  .game-shell .board-card .board-row--head > span:nth-child(n+5) { display: none; }
+  .game-shell .board-card .board-body .board-row { min-height: 48px; padding: 6px 8px; }
+  .game-shell .board-card .board-body .board-row > .board-time,
+  .game-shell .board-card .board-body .board-row > .board-date,
+  .game-shell .board-card .board-body .board-row > .board-cell--distance { display: none; }
+  .game-shell .board-card .board-rank { width: 28px; height: 28px; border-radius: 9px; font-size: 12px; }
+  .game-shell .board-card .board-player-cell strong { font-size: 12.5px; }
+  .game-shell .board-card .board-title { max-width: 94px; padding: 1px 5px; font-size: 8.5px; overflow: hidden; text-overflow: ellipsis; }
+  .game-shell .board-card .board-mode-chip { min-width: 38px; padding: 2px 5px; font-size: 9.5px; }
+  .game-shell .board-card .board-score { font-size: 14.5px; letter-spacing: .01em; }
+  .game-shell .board-card .board-row--head .board-cell--score { text-align: right; }
+  .game-shell .board-footer { gap: 5px; margin-top: 11px; padding-top: 10px; }
+  .game-shell .board-footer .board-count { font-size: 10px; line-height: 1.55; }
+  .game-shell .board-footer .text-button { min-height: 32px; padding: 5px 8px; font-size: 11.5px; }
+
+  /* trophy cabinet */
+  .game-shell .screen--achievements .achievement-card { width: 100%; padding: 24px 12px 15px; }
+  .game-shell .achievement-card .modal-heading { margin-bottom: 12px; }
+  .game-shell .achievement-card .modal-heading h2 { margin: 7px 0 4px; font-size: 28px; }
+  .game-shell .achievement-card .modal-heading p { max-width: 286px; font-size: 11.5px; line-height: 1.6; }
+  .game-shell .trophy-cabinet { gap: 11px; }
+  .game-shell .trophy-summary { gap: 10px; min-height: 80px; padding: 10px 11px 10px 10px; border-radius: 18px; box-shadow: 0 3px 0 var(--u-ink); }
+  .game-shell .trophy-summary::after { right: 75px; font-size: 76px; }
+  .game-shell .trophy-summary__seal { width: 44px; height: 44px; border-radius: 13px; box-shadow: 0 2px 0 #090f1c, inset 0 2px 0 rgba(255, 255, 255, .55); }
+  .game-shell .trophy-summary__seal svg { width: 25px; height: 25px; }
+  .game-shell .trophy-summary__eyebrow { font-size: 7.5px; letter-spacing: .1em; }
+  .game-shell .trophy-summary__copy > strong { font-size: 14.5px; letter-spacing: .01em; white-space: nowrap; }
+  .game-shell .trophy-summary__copy > small { font-size: 10px; letter-spacing: 0; }
+  .game-shell .trophy-summary__score { padding-right: 1px; }
+  .game-shell .trophy-ring { width: 46px; height: 46px; }
+  .game-shell .trophy-ring::before { inset: 4px; }
+  .game-shell .trophy-ring b { font-size: 15px; }
+  .game-shell .trophy-ring small { font-size: 8px; }
+  .game-shell .trophy-summary__score em { font-size: 8px; letter-spacing: .08em; }
+  .game-shell .trophy-groups { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .game-shell .trophy-group { padding: 11px 12px 13px; border-radius: 19px; }
+  .game-shell .trophy-group__head { min-height: 34px; margin-bottom: 9px; }
+  .game-shell .trophy-group__seal { width: 32px; height: 32px; border-width: 1.6px; border-radius: 10px; font-size: 16px; }
+  .game-shell .trophy-group__title strong { font-size: 16px; }
+  .game-shell .trophy-group__title small { font-size: 7.5px; }
+  .game-shell .trophy-branches { gap: 9px; }
+  .game-shell .trophy-branch { gap: 6px; }
+  .game-shell .trophy-branch + .trophy-branch { padding-top: 8px; }
+  .game-shell .trophy-medals { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 8px 6px; }
+  .game-shell .trophy-medal { min-height: 34px; }
+  .game-shell .trophy-medal.is-secret { }
+  .game-shell .achievement-card .achievement-map__hint { margin-top: 10px; padding: 0 3px; font-size: 10px; line-height: 1.65; }
+  .game-shell .achievement-footer { flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; }
+  .game-shell .achievement-footer__actions { flex: 1 1 100%; justify-content: space-between; gap: 5px; }
+  .game-shell .achievement-note { font-size: 10px; }
+  .game-shell .achievement-footer__actions .text-button { min-height: 32px; padding: 5px 8px; font-size: 11.5px; }
+}
+
+@media (max-width: 380px) {
+  .game-shell .screen--start .hero-panel { padding-left: 10px; padding-right: 10px; }
+  .game-shell .screen--start .home-controls { grid-template-columns: minmax(0, 1fr) 85px !important; }
+  .game-shell .home-center { padding-left: 12px; padding-right: 10px; }
+  .game-shell .hero-actions .button--primary { font-size: 19px; }
+  .game-shell .difficulty-option { font-size: 12px; }
+  .game-shell .trophy-summary::after { display: none; }
+  .game-shell .shop-tab { font-size: 11.5px; }
+  .game-shell .shop-item { padding-left: 8px; padding-right: 8px; }
+  .game-shell .achievement-note { font-size: 9.5px; }
+}
+
+@media (max-width: 359px) {
+  .game-shell .trophy-summary { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+  .game-shell .trophy-summary__copy { gap: 3px; }
+  .game-shell .trophy-summary__copy > strong { font-size: 14px; line-height: 1.35; white-space: normal; text-wrap: balance; }
+  .game-shell .trophy-summary__score { align-self: center; }
+}
+
+@media (max-height: 700px) and (max-width: 760px), (max-height: 700px) and (orientation: portrait) {
+  .game-shell .screen--start .hero-panel { padding-top: 88px; }
+  .game-shell .screen--start .home-controls { margin-top: 17px; }
+  .game-shell .screen--start .logo-mario { font-size: clamp(61px, 17.5vw, 76px); }
+  .game-shell .screen--start .logo-run { font-size: clamp(22px, 6vw, 27px); }
+  .game-shell .modal .modal-heading { margin-bottom: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-shell *, .game-shell *::before, .game-shell *::after { scroll-behavior: auto !important; }
+}
